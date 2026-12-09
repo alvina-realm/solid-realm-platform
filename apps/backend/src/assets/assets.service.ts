@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -67,6 +68,10 @@ export class AssetsService {
 
   async publish(id: string, creatorId: string): Promise<Asset> {
     const asset = await this.findOwnedOrFail(id, creatorId);
+
+    if (!asset.fileKey) {
+      throw new BadRequestException('Attach a file before publishing');
+    }
 
     asset.status = AssetStatus.PUBLISHED;
     asset.publishedAt = new Date();
