@@ -3,7 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Asset } from './asset.entity';
 import { AssetsService } from './assets.service';
 import { AssetsController } from './assets.controller';
-import { StorageModule } from 'src/storage/storage.module';
+import { StorageModule } from '../storage/storage.module';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Asset]), StorageModule],

@@ -1,9 +1,15 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import * as bcrypt from 'bcrypt';
 import { UsersService } from '../users/users.service';
+import { User } from '../users/user.entity';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
-import * as bcrypt from 'bcrypt';
+import type { JwtPayload } from './auth.types';
 
 @Injectable()
 export class AuthService {
@@ -12,48 +18,36 @@ export class AuthService {
     private jwtService: JwtService,
   ) {}
 
-  async register(registerDto: RegisterDto) {
-    const { email, password, name } = registerDto;
-    
+  async register({ email, password, name }: RegisterDto) {
+    const existingUser = await this.usersService.findByEmail(email);
+    if (existingUser) {
+      throw new ConflictException('Email already registered');
+    }
+
     const hashedPassword = await bcrypt.hash(password, 10);
     const user = await this.usersService.create(email, hashedPassword, name);
-    
-    const payload = { sub: user.id, email: user.email };
-    const access_token = await this.jwtService.signAsync(payload);
-    
-    return {
-      access_token,
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-      },
-    };
+
+    return this.buildAuthResponse(user);
   }
 
-  async login(loginDto: LoginDto) {
-    const { email, password } = loginDto;
-
+  async login({ email, password }: LoginDto) {
     const user = await this.usersService.findByEmail(email);
-    if (!user) {
+    const isPasswordValid =
+      user !== null && (await bcrypt.compare(password, user.password));
+
+    if (!user || !isPasswordValid) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const isPasswordValid = await bcrypt.compare(password, user.password);
-    if (!isPasswordValid) {
-      throw new UnauthorizedException('Invalid credentials');
-    }
+    return this.buildAuthResponse(user);
+  }
 
-    const payload = { sub: user.id, email: user.email };
-    const access_token = await this.jwtService.signAsync(payload);
+  private async buildAuthResponse(user: User) {
+    const payload: JwtPayload = { sub: user.id, email: user.email };
 
     return {
-      access_token,
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-      },
+      access_token: await this.jwtService.signAsync(payload),
+      user: { id: user.id, email: user.email, name: user.name },
     };
   }
 }

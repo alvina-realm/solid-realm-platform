@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -37,12 +38,17 @@ export class AssetsService {
     return { items, total, page, limit };
   }
 
-  async findByTitle(title: string): Promise<Asset | null> {
-    return this.assetsRepository.findOne({ where: { title } });
-  }
+  async findVisibleById(id: string, requesterId?: string): Promise<Asset> {
+    const asset = await this.assetsRepository.findOne({ where: { id } });
+    const isVisible =
+      asset?.status === AssetStatus.PUBLISHED ||
+      asset?.creatorId === requesterId;
 
-  async findById(id: string): Promise<Asset | null> {
-    return this.assetsRepository.findOne({ where: { id } });
+    if (!asset || !isVisible) {
+      throw new NotFoundException('Asset not found');
+    }
+
+    return asset;
   }
 
   async create(
@@ -61,14 +67,10 @@ export class AssetsService {
   }
 
   async publish(id: string, creatorId: string): Promise<Asset> {
-    const asset = await this.assetsRepository.findOne({ where: { id } });
+    const asset = await this.findOwnedOrFail(id, creatorId);
 
-    if (!asset) {
-      throw new NotFoundException('Asset not found');
-    }
-
-    if (asset.creatorId !== creatorId) {
-      throw new ForbiddenException('You can only publish your own assets');
+    if (!asset.fileKey) {
+      throw new BadRequestException('Attach a file before publishing');
     }
 
     asset.status = AssetStatus.PUBLISHED;
@@ -78,15 +80,7 @@ export class AssetsService {
   }
 
   async unpublish(id: string, creatorId: string): Promise<Asset> {
-    const asset = await this.assetsRepository.findOne({ where: { id } });
-
-    if (!asset) {
-      throw new NotFoundException('Asset not found');
-    }
-
-    if (asset.creatorId !== creatorId) {
-      throw new ForbiddenException('You can only unpublish your own assets');
-    }
+    const asset = await this.findOwnedOrFail(id, creatorId);
 
     asset.status = AssetStatus.DRAFT;
     asset.publishedAt = null;
@@ -99,15 +93,7 @@ export class AssetsService {
     updateAssetDto: UpdateAssetDto,
     creatorId: string,
   ): Promise<Asset> {
-    const asset = await this.assetsRepository.findOne({ where: { id } });
-
-    if (!asset) {
-      throw new NotFoundException('Asset not found');
-    }
-
-    if (asset.creatorId !== creatorId) {
-      throw new ForbiddenException('You can only edit your own assets');
-    }
+    const asset = await this.findOwnedOrFail(id, creatorId);
 
     Object.assign(asset, updateAssetDto);
     return this.assetsRepository.save(asset);
@@ -125,6 +111,11 @@ export class AssetsService {
   }
 
   async deleteById(id: string, creatorId: string): Promise<void> {
+    await this.findOwnedOrFail(id, creatorId);
+    await this.assetsRepository.delete(id);
+  }
+
+  private async findOwnedOrFail(id: string, creatorId: string): Promise<Asset> {
     const asset = await this.assetsRepository.findOne({ where: { id } });
 
     if (!asset) {
@@ -132,9 +123,9 @@ export class AssetsService {
     }
 
     if (asset.creatorId !== creatorId) {
-      throw new ForbiddenException('You can only delete your own assets');
+      throw new ForbiddenException('You can only manage your own assets');
     }
 
-    await this.assetsRepository.delete(id);
+    return asset;
   }
 }

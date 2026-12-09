@@ -11,13 +11,15 @@ export class StorageService {
   constructor(private configService: ConfigService) {
     this.s3Client = new S3Client({
       region: 'auto',
-      endpoint: this.configService.get('R2_ENDPOINT'),
+      endpoint: this.configService.getOrThrow<string>('R2_ENDPOINT'),
       credentials: {
-        accessKeyId: this.configService.get('R2_ACCESS_KEY_ID'),
-        secretAccessKey: this.configService.get('R2_SECRET_ACCESS_KEY'),
+        accessKeyId: this.configService.getOrThrow<string>('R2_ACCESS_KEY_ID'),
+        secretAccessKey: this.configService.getOrThrow<string>(
+          'R2_SECRET_ACCESS_KEY',
+        ),
       },
     });
-    this.bucketName = this.configService.get('R2_BUCKET_NAME');
+    this.bucketName = this.configService.getOrThrow<string>('R2_BUCKET_NAME');
   }
 
   async getPresignedUploadUrl(

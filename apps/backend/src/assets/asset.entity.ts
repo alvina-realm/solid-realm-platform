@@ -34,7 +34,7 @@ export class Asset {
   @Column({ type: 'enum', enum: AssetStatus, default: AssetStatus.DRAFT })
   status: AssetStatus;
 
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', nullable: true })
   artist: string | null;
 
   @Column('decimal', {
@@ -55,7 +55,7 @@ export class Asset {
   @Column('text', { array: true, nullable: true })
   style: string[] | null;
 
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', nullable: true })
   label: string | null;
 
   @Column('text', { nullable: true })
