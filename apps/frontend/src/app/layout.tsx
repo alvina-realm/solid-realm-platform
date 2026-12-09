@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import { AuthProvider } from '@/contexts/AuthContext';
 import localFont from 'next/font/local';
 import Navbar from '@/components/Navbar';
+
 import './globals.css';
 
 const geistSans = localFont({
@@ -33,8 +35,10 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${aujournuit.variable} antialiased`}
       >
-        <Navbar />
-        {children}
+        <AuthProvider>
+          <Navbar />
+          {children}
+        </AuthProvider>
       </body>
     </html>
   );

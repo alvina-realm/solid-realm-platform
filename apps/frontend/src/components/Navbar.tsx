@@ -1,23 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function Navbar() {
-  const pathname = usePathname();
-  const router = useRouter();
-  const [loggedIn, setLoggedIn] = useState(false);
-
-  useEffect(() => {
-    setLoggedIn(!!localStorage.getItem('access_token'));
-  }, [pathname]);
-
-  const logout = () => {
-    localStorage.removeItem('access_token');
-    setLoggedIn(false);
-    router.push('/');
-  };
+  const { user, isLoading, logout } = useAuth();
 
   return (
     <nav className="flex items-center justify-between border-b border-white/10 px-6 py-4">
@@ -29,27 +16,29 @@ export default function Navbar() {
           Catalog
         </Link>
       </div>
-      <div className="flex gap-6">
-        {loggedIn ? (
-          <>
-            <Link href="/dashboard" className="link-primary">
-              Dashboard
-            </Link>
-            <button type="button" className="link-primary" onClick={logout}>
-              Logout
-            </button>
-          </>
-        ) : (
-          <>
-            <Link href="/login" className="link-primary">
-              Login
-            </Link>
-            <Link href="/register" className="link-primary">
-              Register
-            </Link>
-          </>
-        )}
-      </div>
+      {!isLoading && (
+        <div className="flex gap-6">
+          {user ? (
+            <>
+              <Link href="/dashboard" className="link-primary">
+                Dashboard
+              </Link>
+              <button type="button" className="link-primary" onClick={logout}>
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link href="/login" className="link-primary">
+                Login
+              </Link>
+              <Link href="/register" className="link-primary">
+                Register
+              </Link>
+            </>
+          )}
+        </div>
+      )}
     </nav>
   );
 }

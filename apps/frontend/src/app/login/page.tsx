@@ -6,11 +6,13 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { loginSchema, type LoginFormData } from '@/lib/schemas/auth.schemas';
 import { authService } from '@/lib/services/auth.service';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const { login } = useAuth();
 
   const {
     register,
@@ -26,11 +28,10 @@ export default function LoginPage() {
       setError('');
 
       const response = await authService.login(data);
-      
-      localStorage.setItem('access_token', response.access_token);
-      
-      router.push('/dashboard');
 
+      await login(response.access_token);
+
+      router.push('/dashboard');
     } catch (err: any) {
       setError(err.response?.data?.message || 'Login failed');
     } finally {
@@ -42,12 +43,8 @@ export default function LoginPage() {
     <main className="page-container">
       <div className="card-container">
         <div className="text-center">
-          <h1 className="heading-primary">
-            Sign in to your account
-          </h1>
-          <p className="text-subtitle">
-            Welcome back to Solid Realm
-          </p>
+          <h1 className="heading-primary">Sign in to your account</h1>
+          <p className="text-subtitle">Welcome back to Solid Realm</p>
         </div>
 
         <form className="form-spacing" onSubmit={handleSubmit(onSubmit)}>
@@ -93,11 +90,7 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <button
-            className="btn-primary"
-            disabled={loading}
-            type="submit"
-          >
+          <button className="btn-primary" disabled={loading} type="submit">
             {loading ? 'Signing in...' : 'Sign in'}
           </button>
 

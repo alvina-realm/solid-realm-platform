@@ -2,23 +2,15 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { authService } from '@/lib/services/auth.service';
+import { useAuth } from '@/contexts/AuthContext';
 import { assetsService } from '@/lib/services/assets.service';
 import { Asset } from '@/lib/types/assets.types';
 import AssetUploadForm from '@/components/AssetUploadForm';
 import DashboardAssetList from '@/components/DashboardAssetList';
 
-interface User {
-  id: string;
-  email: string;
-  name?: string;
-}
-
 export default function DashboardPage() {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { user, isLoading } = useAuth();
   const [assets, setAssets] = useState<Asset[]>([]);
-
   const router = useRouter();
 
   const refreshAssets = useCallback(async () => {
@@ -27,29 +19,15 @@ export default function DashboardPage() {
   }, []);
 
   useEffect(() => {
-    const verifyToken = async () => {
-      try {
-        const token = localStorage.getItem('access_token');
+    if (isLoading) return;
+    if (!user) {
+      router.replace('/login');
+      return;
+    }
+    refreshAssets();
+  }, [isLoading, user, router, refreshAssets]);
 
-        if (!token) {
-          router.push('/login');
-          return;
-        }
-
-        const userData = await authService.getMe();
-        setUser(userData);
-        await refreshAssets();
-      } catch {
-        router.push('/login');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    verifyToken();
-  }, [router, refreshAssets]);
-
-  if (loading) {
+  if (isLoading) {
     return (
       <main className="page-container">
         <div className="text-center">
@@ -62,11 +40,6 @@ export default function DashboardPage() {
   if (!user) {
     return null;
   }
-
-  const handleLogout = () => {
-    localStorage.removeItem('access_token');
-    router.push('/login');
-  };
 
   const handleChange = (updated: Asset) =>
     setAssets((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
@@ -85,9 +58,6 @@ export default function DashboardPage() {
           <a href="#upload" className="btn-base">
             Upload
           </a>
-          <button className="btn-base" onClick={handleLogout}>
-            Logout
-          </button>
         </div>
       </div>
 

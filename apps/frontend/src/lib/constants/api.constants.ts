@@ -10,3 +10,5 @@ export const API_ENDPOINTS = {
     UPLOAD: '/assets/upload-url',
   },
 } as const;
+
+export const TOKEN_STORAGE_KEY = 'access_token';
