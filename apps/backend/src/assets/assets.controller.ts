@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -41,7 +42,7 @@ export class AssetsController {
   @Post(':id/publish')
   @UseGuards(JwtAuthGuard)
   async publish(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<Asset> {
     return this.assetsService.publish(id, user.id);
@@ -50,7 +51,7 @@ export class AssetsController {
   @Post(':id/unpublish')
   @UseGuards(JwtAuthGuard)
   async unpublish(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<Asset> {
     return this.assetsService.unpublish(id, user.id);
@@ -73,7 +74,7 @@ export class AssetsController {
   @Get(':id')
   @UseGuards(OptionalJwtAuthGuard)
   async findById(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: AuthenticatedUser | undefined,
   ): Promise<Asset> {
     return this.assetsService.findVisibleById(id, user?.id);
@@ -82,7 +83,7 @@ export class AssetsController {
   @Patch(':id')
   @UseGuards(JwtAuthGuard)
   async update(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() updateAssetDto: UpdateAssetDto,
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<Asset> {
@@ -92,7 +93,7 @@ export class AssetsController {
   @Delete(':id')
   @UseGuards(JwtAuthGuard)
   async deleteById(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<void> {
     return this.assetsService.deleteById(id, user.id);
