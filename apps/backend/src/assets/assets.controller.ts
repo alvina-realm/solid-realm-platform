@@ -13,6 +13,7 @@ import { randomUUID } from 'crypto';
 import { AssetsService } from './assets.service';
 import { Asset } from './asset.entity';
 import { CreateAssetDto } from './dto/create-asset.dto';
+import { CreateUploadUrlDto } from './dto/create-upload-url.dto';
 import { QueryAssetsDto } from './dto/query-assets.dto';
 import { UpdateAssetDto } from './dto/update-asset.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -100,7 +101,7 @@ export class AssetsController {
   @Post('upload-url')
   @UseGuards(JwtAuthGuard)
   async createUploadUrl(
-    @Body('contentType') contentType: string,
+    @Body() { contentType }: CreateUploadUrlDto,
   ): Promise<{ uploadUrl: string; fileKey: string }> {
     const fileKey = randomUUID();
     const uploadUrl = await this.storageService.getPresignedUploadUrl(
