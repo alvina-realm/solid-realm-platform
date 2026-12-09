@@ -4,13 +4,18 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { registerSchema, type RegisterFormData } from '@/lib/schemas/auth.schemas';
+import {
+  registerSchema,
+  type RegisterFormData,
+} from '@/lib/schemas/auth.schemas';
 import { authService } from '@/lib/services/auth.service';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function RegisterPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const { login } = useAuth();
 
   const {
     register,
@@ -29,7 +34,7 @@ export default function RegisterPage() {
 
       const response = await authService.register(registerData);
 
-      localStorage.setItem('access_token', response.access_token);
+      await login(response.access_token);
 
       router.push('/dashboard');
     } catch (err: any) {
@@ -102,7 +107,9 @@ export default function RegisterPage() {
                 {...register('passwordConfirm')}
               />
               {errors.passwordConfirm && (
-                <p className="error-message">{errors.passwordConfirm.message}</p>
+                <p className="error-message">
+                  {errors.passwordConfirm.message}
+                </p>
               )}
             </div>
 
