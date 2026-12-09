@@ -16,6 +16,7 @@ import { CreateAssetDto } from './dto/create-asset.dto';
 import { QueryAssetsDto } from './dto/query-assets.dto';
 import { UpdateAssetDto } from './dto/update-asset.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../auth/auth.types';
 import { StorageService } from '../storage/storage.service';
@@ -69,8 +70,12 @@ export class AssetsController {
   }
 
   @Get(':id')
-  async findById(@Param('id') id: string): Promise<Asset | null> {
-    return this.assetsService.findById(id);
+  @UseGuards(OptionalJwtAuthGuard)
+  async findById(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser | undefined,
+  ): Promise<Asset> {
+    return this.assetsService.findVisibleById(id, user?.id);
   }
 
   @Patch(':id')

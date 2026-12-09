@@ -41,8 +41,17 @@ export class AssetsService {
     return this.assetsRepository.findOne({ where: { title } });
   }
 
-  async findById(id: string): Promise<Asset | null> {
-    return this.assetsRepository.findOne({ where: { id } });
+  async findVisibleById(id: string, requesterId?: string): Promise<Asset> {
+    const asset = await this.assetsRepository.findOne({ where: { id } });
+    const isVisible =
+      asset?.status === AssetStatus.PUBLISHED ||
+      asset?.creatorId === requesterId;
+
+    if (!asset || !isVisible) {
+      throw new NotFoundException('Asset not found');
+    }
+
+    return asset;
   }
 
   async create(
