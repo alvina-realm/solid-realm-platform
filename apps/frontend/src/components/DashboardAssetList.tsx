@@ -8,48 +8,50 @@ import { getErrorMessage } from '@/lib/utils/getErrorMessage';
 
 interface DashboardAssetListProps {
   assets: Asset[];
-  onChange: (asset: Asset) => void;
-  onDelete: (id: string) => void;
+  onAssetUpdated: (asset: Asset) => void;
+  onAssetDeleted: (id: string) => void;
   emptyMessage?: string;
 }
 
 export default function DashboardAssetList({
   assets,
-  onChange,
-  onDelete,
+  onAssetUpdated,
+  onAssetDeleted,
   emptyMessage = 'No uploads yet.',
 }: DashboardAssetListProps) {
-  const [busyId, setBusyId] = useState<string>();
-  const [error, setError] = useState<string>();
+  const [pendingAssetId, setPendingAssetId] = useState<string>();
+  const [errorMessage, setErrorMessage] = useState<string>();
 
-  const run = async (id: string, action: () => Promise<void>) => {
-    setBusyId(id);
-    setError(undefined);
+  const runAssetAction = async (id: string, action: () => Promise<void>) => {
+    setPendingAssetId(id);
+    setErrorMessage(undefined);
     try {
       await action();
     } catch (error) {
-      setError(getErrorMessage(error, 'Action failed. Please try again.'));
+      setErrorMessage(
+        getErrorMessage(error, 'Action failed. Please try again.'),
+      );
     } finally {
-      setBusyId(undefined);
+      setPendingAssetId(undefined);
     }
   };
 
-  const toggleStatus = (asset: Asset) =>
-    run(asset.id, async () => {
+  const togglePublication = (asset: Asset) =>
+    runAssetAction(asset.id, async () => {
       const updated =
         asset.status === 'PUBLISHED'
           ? await assetsService.unpublish(asset.id)
           : await assetsService.publish(asset.id);
-      onChange(updated);
+      onAssetUpdated(updated);
     });
 
-  const remove = (asset: Asset) => {
+  const deleteAsset = (asset: Asset) => {
     if (!window.confirm(`Delete "${asset.title}"? This cannot be undone.`)) {
       return;
     }
-    run(asset.id, async () => {
+    runAssetAction(asset.id, async () => {
       await assetsService.remove(asset.id);
-      onDelete(asset.id);
+      onAssetDeleted(asset.id);
     });
   };
 
@@ -59,12 +61,12 @@ export default function DashboardAssetList({
 
   return (
     <div>
-      {error && <p className="error-message">{error}</p>}
+      {errorMessage && <p className="error-message">{errorMessage}</p>}
       <ul>
         {assets.map((asset) => {
-          const published = asset.status === 'PUBLISHED';
-          const busy = busyId === asset.id;
-          const noFile = !asset.fileUrl;
+          const isPublished = asset.status === 'PUBLISHED';
+          const isPending = pendingAssetId === asset.id;
+          const hasFile = Boolean(asset.fileUrl);
 
           return (
             <li
@@ -76,7 +78,7 @@ export default function DashboardAssetList({
                 <p>{asset.title}</p>
                 <p className="text-subtitle">
                   {asset.type} · {asset.status}
-                  {noFile && ' · no file'}
+                  {!hasFile && ' · no file'}
                 </p>
               </div>
               <div className="flex gap-3">
@@ -85,20 +87,20 @@ export default function DashboardAssetList({
                 </Link>
                 <button
                   className="btn-base disabled:cursor-not-allowed disabled:opacity-40"
-                  onClick={() => toggleStatus(asset)}
-                  disabled={busy || (!published && noFile)}
+                  onClick={() => togglePublication(asset)}
+                  disabled={isPending || (!isPublished && !hasFile)}
                   title={
-                    !published && noFile
+                    !isPublished && !hasFile
                       ? 'Attach a file before publishing'
                       : undefined
                   }
                 >
-                  {published ? 'Unpublish' : 'Publish'}
+                  {isPublished ? 'Unpublish' : 'Publish'}
                 </button>
                 <button
                   className="btn-base disabled:cursor-not-allowed disabled:opacity-40"
-                  onClick={() => remove(asset)}
-                  disabled={busy}
+                  onClick={() => deleteAsset(asset)}
+                  disabled={isPending}
                 >
                   Delete
                 </button>

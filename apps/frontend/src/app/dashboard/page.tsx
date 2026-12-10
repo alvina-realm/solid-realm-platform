@@ -14,8 +14,8 @@ export default function DashboardPage() {
   const router = useRouter();
 
   const refreshAssets = useCallback(async () => {
-    const data = await assetsService.getMine();
-    setAssets(data.items);
+    const result = await assetsService.getMine();
+    setAssets(result.items);
   }, []);
 
   useEffect(() => {
@@ -41,10 +41,10 @@ export default function DashboardPage() {
     return null;
   }
 
-  const handleChange = (updated: Asset) =>
+  const handleAssetUpdated = (updated: Asset) =>
     setAssets((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
 
-  const handleDelete = (id: string) =>
+  const handleAssetDeleted = (id: string) =>
     setAssets((prev) => prev.filter((a) => a.id !== id));
 
   return (
@@ -66,8 +66,8 @@ export default function DashboardPage() {
         <div className="mt-4">
           <DashboardAssetList
             assets={assets}
-            onChange={handleChange}
-            onDelete={handleDelete}
+            onAssetUpdated={handleAssetUpdated}
+            onAssetDeleted={handleAssetDeleted}
             emptyMessage="No uploads yet."
           />
         </div>

@@ -10,12 +10,12 @@ const ROUTES_WITHOUT_AUTO_LOGOUT: readonly string[] = [
   API_ENDPOINTS.AUTH.ME,
 ];
 
-const instance = axios.create({
+const apiClient = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
   timeout: 5000,
 });
 
-instance.interceptors.request.use(
+apiClient.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem(TOKEN_STORAGE_KEY);
 
@@ -28,7 +28,7 @@ instance.interceptors.request.use(
   (error) => Promise.reject(error),
 );
 
-instance.interceptors.response.use(
+apiClient.interceptors.response.use(
   (response) => response,
   (error: AxiosError) => {
     const shouldLogout =
@@ -44,4 +44,4 @@ instance.interceptors.response.use(
   },
 );
 
-export default instance;
+export default apiClient;

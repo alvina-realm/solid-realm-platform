@@ -26,8 +26,8 @@ interface AssetUploadFormProps {
 export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
   const [file, setFile] = useState<File>();
   const [fileInputKey, setFileInputKey] = useState(0);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string>();
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string>();
   const router = useRouter();
 
   const {
@@ -39,11 +39,11 @@ export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
 
   const onSubmit = async (data: AssetUploadFormData) => {
     try {
-      setLoading(true);
-      setError(undefined);
+      setIsLoading(true);
+      setErrorMessage(undefined);
 
       if (!file) {
-        setError('Please select a file.');
+        setErrorMessage('Please select a file.');
         return;
       }
 
@@ -51,7 +51,7 @@ export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
         file.type,
       );
 
-      await assetsService.uploadFileToR2(uploadUrl, file);
+      await assetsService.uploadFile(uploadUrl, file);
 
       const asset = await assetsService.createAsset({
         title: data.title,
@@ -68,9 +68,9 @@ export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
         router.push(`/assets/${asset.id}`);
       }
     } catch (error) {
-      setError(getErrorMessage(error, 'Upload failed'));
+      setErrorMessage(getErrorMessage(error, 'Upload failed'));
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   };
 
@@ -81,9 +81,9 @@ export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
       </div>
 
       <form className="form-spacing" onSubmit={handleSubmit(onSubmit)}>
-        {error && (
+        {errorMessage && (
           <div className="alert-error">
-            <p className="alert-error-text">{error}</p>
+            <p className="alert-error-text">{errorMessage}</p>
           </div>
         )}
 
@@ -130,20 +130,20 @@ export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
           type="file"
           accept={UPLOAD_ACCEPT_ATTRIBUTE}
           onChange={(e) => {
-            const selected = e.target.files?.[0];
-            if (selected && !hasAllowedUploadExtension(selected.name)) {
-              setError(UNSUPPORTED_FORMAT_MESSAGE);
+            const selectedFile = e.target.files?.[0];
+            if (selectedFile && !hasAllowedUploadExtension(selectedFile.name)) {
+              setErrorMessage(UNSUPPORTED_FORMAT_MESSAGE);
               setFile(undefined);
               e.target.value = '';
               return;
             }
-            setError(undefined);
-            setFile(selected);
+            setErrorMessage(undefined);
+            setFile(selectedFile);
           }}
         />
 
-        <button className="btn-primary" disabled={loading} type="submit">
-          {loading ? 'Uploading...' : 'Upload'}
+        <button className="btn-primary" disabled={isLoading} type="submit">
+          {isLoading ? 'Uploading...' : 'Upload'}
         </button>
       </form>
     </div>

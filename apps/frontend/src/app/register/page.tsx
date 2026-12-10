@@ -13,8 +13,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { getErrorMessage } from '@/lib/utils/getErrorMessage';
 
 export default function RegisterPage() {
-  const [error, setError] = useState<string>();
-  const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string>();
+  const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const { login } = useAuth();
 
@@ -28,8 +28,8 @@ export default function RegisterPage() {
 
   const onSubmit = async (data: RegisterFormData) => {
     try {
-      setLoading(true);
-      setError(undefined);
+      setIsLoading(true);
+      setErrorMessage(undefined);
 
       const { passwordConfirm, ...registerData } = data;
 
@@ -39,9 +39,9 @@ export default function RegisterPage() {
 
       router.push('/dashboard');
     } catch (error) {
-      setError(getErrorMessage(error, 'Register failed'));
+      setErrorMessage(getErrorMessage(error, 'Register failed'));
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   };
 
@@ -54,9 +54,9 @@ export default function RegisterPage() {
         </div>
 
         <form className="form-spacing" onSubmit={handleSubmit(onSubmit)}>
-          {error && (
+          {errorMessage && (
             <div className="alert-error">
-              <p className="alert-error-text">{error}</p>
+              <p className="alert-error-text">{errorMessage}</p>
             </div>
           )}
 
@@ -132,8 +132,8 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          <button className="btn-primary" disabled={loading} type="submit">
-            {loading ? 'Signing up...' : 'Sign up'}
+          <button className="btn-primary" disabled={isLoading} type="submit">
+            {isLoading ? 'Signing up...' : 'Sign up'}
           </button>
 
           <p className="text-muted">

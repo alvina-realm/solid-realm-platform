@@ -5,23 +5,23 @@ import { assetsService } from '@/lib/services/assets.service';
 import type { Asset } from '@/lib/types/assets.types';
 import AssetGrid from '@/components/AssetGrid';
 
-export default function Home() {
+export default function HomePage() {
   const [assets, setAssets] = useState<Asset[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string>();
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState<string>();
 
   useEffect(() => {
-    const getAssets = async () => {
+    const fetchAssets = async () => {
       try {
-        const data = await assetsService.getAll();
-        setAssets(data.items);
+        const result = await assetsService.getAll();
+        setAssets(result.items);
       } catch {
-        setError('Unable to load. Please try again.');
+        setErrorMessage('Unable to load. Please try again.');
       } finally {
-        setLoading(false);
+        setIsLoading(false);
       }
     };
-    getAssets();
+    fetchAssets();
   }, []);
 
   return (
@@ -29,10 +29,10 @@ export default function Home() {
       <h1 className="heading-display mt-12 text-center">Solid Realm</h1>
 
       <div className="mt-12">
-        {loading ? (
+        {isLoading ? (
           <p className="text-subtitle">Loading...</p>
-        ) : error ? (
-          <p className="text-subtitle">{error}</p>
+        ) : errorMessage ? (
+          <p className="text-subtitle">{errorMessage}</p>
         ) : (
           <AssetGrid assets={assets} />
         )}

@@ -1,6 +1,9 @@
-import instance from '@/lib/utils/axiosInstance';
+import apiClient from '@/lib/utils/apiClient';
 import { API_ENDPOINTS } from '@/lib/constants/api.constants';
-import type { LoginFormData, RegisterDTO } from '@/lib/schemas/auth.schemas';
+import type {
+  LoginFormData,
+  RegisterPayload,
+} from '@/lib/schemas/auth.schemas';
 
 export interface User {
   id: string;
@@ -15,15 +18,15 @@ interface AuthResponse {
 
 export const authService = {
   async login(data: LoginFormData): Promise<AuthResponse> {
-    const response = await instance.post<AuthResponse>(
+    const response = await apiClient.post<AuthResponse>(
       API_ENDPOINTS.AUTH.LOGIN,
       data,
     );
     return response.data;
   },
 
-  async register(data: RegisterDTO): Promise<AuthResponse> {
-    const response = await instance.post<AuthResponse>(
+  async register(data: RegisterPayload): Promise<AuthResponse> {
+    const response = await apiClient.post<AuthResponse>(
       API_ENDPOINTS.AUTH.REGISTER,
       data,
     );
@@ -31,7 +34,7 @@ export const authService = {
   },
 
   async getMe(): Promise<User> {
-    const response = await instance.get<AuthResponse['user']>(
+    const response = await apiClient.get<AuthResponse['user']>(
       API_ENDPOINTS.AUTH.ME,
     );
     return response.data;

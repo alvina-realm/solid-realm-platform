@@ -11,8 +11,8 @@ export default function AssetDetailPage({
   params: { id: string };
 }) {
   const [asset, setAsset] = useState<Asset>();
-  const [error, setError] = useState<string>();
-  const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState<string>();
+  const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
 
   const goBack = () => {
@@ -24,29 +24,28 @@ export default function AssetDetailPage({
   };
 
   useEffect(() => {
-    const getAssetDetail = async () => {
+    const fetchAsset = async () => {
       try {
-        const data = await assetsService.getById(params.id);
-        setAsset(data);
+        setAsset(await assetsService.getById(params.id));
       } catch {
-        setError('Asset not found');
+        setErrorMessage('Asset not found');
       } finally {
-        setLoading(false);
+        setIsLoading(false);
       }
     };
-    getAssetDetail();
+    fetchAsset();
   }, [params.id]);
 
   useEffect(() => {
     if (asset) document.title = `${asset.title} — Solid Realm`;
   }, [asset]);
 
-  if (loading) {
+  if (isLoading) {
     return <main>Loading...</main>;
   }
 
-  if (error || !asset) {
-    return <main>{error || 'Asset not found'}</main>;
+  if (errorMessage || !asset) {
+    return <main>{errorMessage || 'Asset not found'}</main>;
   }
   return (
     <main className="page-container">

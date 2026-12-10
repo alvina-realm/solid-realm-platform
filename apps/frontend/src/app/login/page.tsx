@@ -10,8 +10,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { getErrorMessage } from '@/lib/utils/getErrorMessage';
 
 export default function LoginPage() {
-  const [error, setError] = useState<string>();
-  const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string>();
+  const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const { login } = useAuth();
 
@@ -25,8 +25,8 @@ export default function LoginPage() {
 
   const onSubmit = async (data: LoginFormData) => {
     try {
-      setLoading(true);
-      setError(undefined);
+      setIsLoading(true);
+      setErrorMessage(undefined);
 
       const response = await authService.login(data);
 
@@ -34,9 +34,9 @@ export default function LoginPage() {
 
       router.push('/dashboard');
     } catch (error) {
-      setError(getErrorMessage(error, 'Login failed'));
+      setErrorMessage(getErrorMessage(error, 'Login failed'));
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   };
 
@@ -49,9 +49,9 @@ export default function LoginPage() {
         </div>
 
         <form className="form-spacing" onSubmit={handleSubmit(onSubmit)}>
-          {error && (
+          {errorMessage && (
             <div className="alert-error">
-              <p className="alert-error-text">{error}</p>
+              <p className="alert-error-text">{errorMessage}</p>
             </div>
           )}
 
@@ -91,8 +91,8 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <button className="btn-primary" disabled={loading} type="submit">
-            {loading ? 'Signing in...' : 'Sign in'}
+          <button className="btn-primary" disabled={isLoading} type="submit">
+            {isLoading ? 'Signing in...' : 'Sign in'}
           </button>
 
           <p className="text-muted">
