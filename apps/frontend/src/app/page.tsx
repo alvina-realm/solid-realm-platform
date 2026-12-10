@@ -8,7 +8,7 @@ import AssetGrid from '@/components/AssetGrid';
 export default function Home() {
   const [assets, setAssets] = useState<Asset[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<string>();
 
   useEffect(() => {
     const getAssets = async () => {

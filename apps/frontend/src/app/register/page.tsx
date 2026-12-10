@@ -13,7 +13,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { getErrorMessage } from '@/lib/utils/getErrorMessage';
 
 export default function RegisterPage() {
-  const [error, setError] = useState('');
+  const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const { login } = useAuth();
@@ -29,7 +29,7 @@ export default function RegisterPage() {
   const onSubmit = async (data: RegisterFormData) => {
     try {
       setLoading(true);
-      setError('');
+      setError(undefined);
 
       const { passwordConfirm, ...registerData } = data;
 

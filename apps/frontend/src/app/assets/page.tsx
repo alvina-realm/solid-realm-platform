@@ -12,7 +12,7 @@ export default function AssetsPage() {
     undefined,
   );
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<string>();
 
   useEffect(() => {
     const getAssets = async () => {

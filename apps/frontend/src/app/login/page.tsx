@@ -10,7 +10,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { getErrorMessage } from '@/lib/utils/getErrorMessage';
 
 export default function LoginPage() {
-  const [error, setError] = useState('');
+  const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const { login } = useAuth();
@@ -26,7 +26,7 @@ export default function LoginPage() {
   const onSubmit = async (data: LoginFormData) => {
     try {
       setLoading(true);
-      setError('');
+      setError(undefined);
 
       const response = await authService.login(data);
 

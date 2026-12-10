@@ -24,10 +24,10 @@ interface AssetUploadFormProps {
 }
 
 export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
-  const [file, setFile] = useState<File | null>(null);
+  const [file, setFile] = useState<File>();
   const [fileInputKey, setFileInputKey] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<string>();
   const router = useRouter();
 
   const {
@@ -40,7 +40,7 @@ export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
   const onSubmit = async (data: AssetUploadFormData) => {
     try {
       setLoading(true);
-      setError('');
+      setError(undefined);
 
       if (!file) {
         setError('Please select a file.');
@@ -62,7 +62,7 @@ export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
       if (onCreated) {
         await onCreated();
         reset();
-        setFile(null);
+        setFile(undefined);
         setFileInputKey((k) => k + 1);
       } else {
         router.push(`/assets/${asset.id}`);
@@ -130,14 +130,14 @@ export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
           type="file"
           accept={UPLOAD_ACCEPT_ATTRIBUTE}
           onChange={(e) => {
-            const selected = e.target.files?.[0] || null;
+            const selected = e.target.files?.[0];
             if (selected && !hasAllowedUploadExtension(selected.name)) {
               setError(UNSUPPORTED_FORMAT_MESSAGE);
-              setFile(null);
+              setFile(undefined);
               e.target.value = '';
               return;
             }
-            setError('');
+            setError(undefined);
             setFile(selected);
           }}
         />

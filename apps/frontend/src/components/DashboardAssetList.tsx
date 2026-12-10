@@ -19,18 +19,18 @@ export default function DashboardAssetList({
   onDelete,
   emptyMessage = 'No uploads yet.',
 }: DashboardAssetListProps) {
-  const [busyId, setBusyId] = useState<string | null>(null);
-  const [error, setError] = useState('');
+  const [busyId, setBusyId] = useState<string>();
+  const [error, setError] = useState<string>();
 
   const run = async (id: string, action: () => Promise<void>) => {
     setBusyId(id);
-    setError('');
+    setError(undefined);
     try {
       await action();
     } catch (error) {
       setError(getErrorMessage(error, 'Action failed. Please try again.'));
     } finally {
-      setBusyId(null);
+      setBusyId(undefined);
     }
   };
 
@@ -44,11 +44,7 @@ export default function DashboardAssetList({
     });
 
   const remove = (asset: Asset) => {
-    if (
-      !window.confirm(
-        `Delete "${asset.title ?? 'Untitled'}"? This cannot be undone.`,
-      )
-    ) {
+    if (!window.confirm(`Delete "${asset.title}"? This cannot be undone.`)) {
       return;
     }
     run(asset.id, async () => {
@@ -77,7 +73,7 @@ export default function DashboardAssetList({
               style={{ borderColor: 'var(--color-border)' }}
             >
               <div>
-                <p>{asset.title ?? 'Untitled'}</p>
+                <p>{asset.title}</p>
                 <p className="text-subtitle">
                   {asset.type} · {asset.status}
                   {noFile && ' · no file'}

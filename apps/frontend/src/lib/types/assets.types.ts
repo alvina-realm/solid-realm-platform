@@ -16,7 +16,7 @@ export interface Asset {
   status: AssetStatus;
   style: string[] | null;
   technicalSpecs: Record<string, unknown> | null;
-  title: string | null;
+  title: string;
   type: AssetType;
   fileUrl: string | null;
   fileKey: string | null;

@@ -10,8 +10,8 @@ export default function AssetDetailPage({
 }: {
   params: { id: string };
 }) {
-  const [asset, setAsset] = useState<Asset | null>(null);
-  const [error, setError] = useState('');
+  const [asset, setAsset] = useState<Asset>();
+  const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
