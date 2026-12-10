@@ -5,6 +5,13 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { assetsService } from '@/lib/services/assets.service';
+import {
+  ASSET_TYPES,
+  ASSET_TYPE_LABELS,
+  UNSUPPORTED_FORMAT_MESSAGE,
+  UPLOAD_ACCEPT_ATTRIBUTE,
+  hasAllowedUploadExtension,
+} from '@/lib/constants/assets.constants';
 
 interface AssetUploadFormData {
   title: string;
@@ -14,8 +21,6 @@ interface AssetUploadFormData {
 interface AssetUploadFormProps {
   onCreated?: () => void | Promise<void>;
 }
-
-const ALLOWED_FILES = /\.(mp3|m4a|wav|ogg|mp4|webm)$/i;
 
 export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
   const [file, setFile] = useState<File | null>(null);
@@ -108,8 +113,11 @@ export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
             {...register('type', { required: 'Type is required' })}
           >
             <option value="">Select type</option>
-            <option value="AUDIO">Audio</option>
-            <option value="VIDEO">Video</option>
+            {ASSET_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {ASSET_TYPE_LABELS[type]}
+              </option>
+            ))}
           </select>
           {errors.type && (
             <p className="error-message">{errors.type.message}</p>
@@ -119,13 +127,11 @@ export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
         <input
           key={fileInputKey}
           type="file"
-          accept=".mp3,.m4a,.wav,.ogg,.mp4,.webm"
+          accept={UPLOAD_ACCEPT_ATTRIBUTE}
           onChange={(e) => {
             const selected = e.target.files?.[0] || null;
-            if (selected && !ALLOWED_FILES.test(selected.name)) {
-              setError(
-                'Unsupported format. Use MP3, M4A, WAV, OGG, MP4 or WebM.',
-              );
+            if (selected && !hasAllowedUploadExtension(selected.name)) {
+              setError(UNSUPPORTED_FORMAT_MESSAGE);
               setFile(null);
               e.target.value = '';
               return;
