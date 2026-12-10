@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { assetsService } from '@/lib/services/assets.service';
 import type { Asset } from '@/lib/types/assets.types';
+import { getErrorMessage } from '@/lib/utils/getErrorMessage';
 
 interface DashboardAssetListProps {
   assets: Asset[];
@@ -26,8 +27,8 @@ export default function DashboardAssetList({
     setError('');
     try {
       await action();
-    } catch {
-      setError('Action failed. Please try again.');
+    } catch (error) {
+      setError(getErrorMessage(error, 'Action failed. Please try again.'));
     } finally {
       setBusyId(null);
     }

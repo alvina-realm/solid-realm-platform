@@ -10,6 +10,7 @@ import {
 } from '@/lib/schemas/auth.schemas';
 import { authService } from '@/lib/services/auth.service';
 import { useAuth } from '@/contexts/AuthContext';
+import { getErrorMessage } from '@/lib/utils/getErrorMessage';
 
 export default function RegisterPage() {
   const [error, setError] = useState('');
@@ -37,8 +38,8 @@ export default function RegisterPage() {
       await login(response.access_token);
 
       router.push('/dashboard');
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Register failed');
+    } catch (error) {
+      setError(getErrorMessage(error, 'Register failed'));
     } finally {
       setLoading(false);
     }

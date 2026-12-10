@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { loginSchema, type LoginFormData } from '@/lib/schemas/auth.schemas';
 import { authService } from '@/lib/services/auth.service';
 import { useAuth } from '@/contexts/AuthContext';
+import { getErrorMessage } from '@/lib/utils/getErrorMessage';
 
 export default function LoginPage() {
   const [error, setError] = useState('');
@@ -32,8 +33,8 @@ export default function LoginPage() {
       await login(response.access_token);
 
       router.push('/dashboard');
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Login failed');
+    } catch (error) {
+      setError(getErrorMessage(error, 'Login failed'));
     } finally {
       setLoading(false);
     }

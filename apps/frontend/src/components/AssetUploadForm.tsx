@@ -12,6 +12,7 @@ import {
   UPLOAD_ACCEPT_ATTRIBUTE,
   hasAllowedUploadExtension,
 } from '@/lib/constants/assets.constants';
+import { getErrorMessage } from '@/lib/utils/getErrorMessage';
 
 interface AssetUploadFormData {
   title: string;
@@ -66,8 +67,8 @@ export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
       } else {
         router.push(`/assets/${asset.id}`);
       }
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Upload failed');
+    } catch (error) {
+      setError(getErrorMessage(error, 'Upload failed'));
     } finally {
       setLoading(false);
     }
