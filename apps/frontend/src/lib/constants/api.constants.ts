@@ -5,9 +5,12 @@ export const API_ENDPOINTS = {
     ME: '/auth/me',
   },
   ASSETS: {
-    ALL: '/assets',
+    BASE: '/assets',
     MINE: '/assets/mine',
-    UPLOAD: '/assets/upload-url',
+    UPLOAD_URL: '/assets/upload-url',
+    BY_ID: (id: string) => `/assets/${id}`,
+    PUBLISH: (id: string) => `/assets/${id}/publish`,
+    UNPUBLISH: (id: string) => `/assets/${id}/unpublish`,
   },
 } as const;
 

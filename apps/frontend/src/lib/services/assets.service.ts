@@ -10,16 +10,14 @@ import type {
 export const assetsService = {
   async getAll(type?: AssetType): Promise<PaginatedAssets> {
     const response = await instance.get<PaginatedAssets>(
-      API_ENDPOINTS.ASSETS.ALL,
+      API_ENDPOINTS.ASSETS.BASE,
       { params: type ? { type } : {} },
     );
     return response.data;
   },
 
   async getById(id: string): Promise<Asset> {
-    const response = await instance.get<Asset>(
-      `${API_ENDPOINTS.ASSETS.ALL}/${id}`,
-    );
+    const response = await instance.get<Asset>(API_ENDPOINTS.ASSETS.BY_ID(id));
     return response.data;
   },
 
@@ -33,7 +31,7 @@ export const assetsService = {
   async getUploadUrl(
     contentType: string,
   ): Promise<{ uploadUrl: string; fileKey: string }> {
-    const response = await instance.post(API_ENDPOINTS.ASSETS.UPLOAD, {
+    const response = await instance.post(API_ENDPOINTS.ASSETS.UPLOAD_URL, {
       contentType,
     });
     return response.data;
@@ -51,25 +49,25 @@ export const assetsService = {
   },
 
   async createAsset(data: CreateAssetPayload): Promise<Asset> {
-    const response = await instance.post(API_ENDPOINTS.ASSETS.ALL, data);
+    const response = await instance.post(API_ENDPOINTS.ASSETS.BASE, data);
     return response.data;
   },
 
   async publish(id: string): Promise<Asset> {
     const response = await instance.post<Asset>(
-      `${API_ENDPOINTS.ASSETS.ALL}/${id}/publish`,
+      API_ENDPOINTS.ASSETS.PUBLISH(id),
     );
     return response.data;
   },
 
   async unpublish(id: string): Promise<Asset> {
     const response = await instance.post<Asset>(
-      `${API_ENDPOINTS.ASSETS.ALL}/${id}/unpublish`,
+      API_ENDPOINTS.ASSETS.UNPUBLISH(id),
     );
     return response.data;
   },
 
   async remove(id: string): Promise<void> {
-    await instance.delete(`${API_ENDPOINTS.ASSETS.ALL}/${id}`);
+    await instance.delete(API_ENDPOINTS.ASSETS.BY_ID(id));
   },
 };
