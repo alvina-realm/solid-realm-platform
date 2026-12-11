@@ -38,3 +38,8 @@ export const hasAllowedExtension = (
   const extension = fileName.split('.').pop()?.toLowerCase();
   return extension !== undefined && extensions.includes(extension);
 };
+
+export const DEFAULT_THUMBNAILS = {
+  AUDIO: '/thumbnails/default-audio.svg',
+  VIDEO: '/thumbnails/default-video.svg',
+} as const satisfies Record<(typeof ASSET_TYPES)[number], string>;
