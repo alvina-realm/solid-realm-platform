@@ -1,17 +1,19 @@
 'use client';
 
-import { AssetType } from '@/lib/types/assets.types';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, type ChangeEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { assetsService } from '@/lib/services/assets.service';
 import {
   ASSET_TYPES,
   ASSET_TYPE_LABELS,
-  UNSUPPORTED_FORMAT_MESSAGE,
-  UPLOAD_ACCEPT_ATTRIBUTE,
-  hasAllowedUploadExtension,
+  MEDIA_UPLOAD_EXTENSIONS,
+  THUMBNAIL_UPLOAD_EXTENSIONS,
+  hasAllowedExtension,
+  toAcceptAttribute,
+  toUnsupportedFormatMessage,
 } from '@/lib/constants/assets.constants';
+import type { AssetType } from '@/lib/types/assets.types';
 import { getErrorMessage } from '@/lib/utils/getErrorMessage';
 
 interface AssetUploadFormData {
@@ -24,8 +26,9 @@ interface AssetUploadFormProps {
 }
 
 export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
-  const [file, setFile] = useState<File>();
-  const [fileInputKey, setFileInputKey] = useState(0);
+  const [mediaFile, setMediaFile] = useState<File>();
+  const [coverFile, setCoverFile] = useState<File>();
+  const [fileInputsKey, setFileInputsKey] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
   const router = useRouter();
@@ -37,33 +40,52 @@ export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
     formState: { errors },
   } = useForm<AssetUploadFormData>();
 
+  const selectFile =
+    (extensions: readonly string[], setFile: (file?: File) => void) =>
+    (event: ChangeEvent<HTMLInputElement>) => {
+      const selectedFile = event.target.files?.[0];
+
+      if (selectedFile && !hasAllowedExtension(selectedFile.name, extensions)) {
+        setErrorMessage(toUnsupportedFormatMessage(extensions));
+        setFile(undefined);
+        event.target.value = '';
+        return;
+      }
+
+      setErrorMessage(undefined);
+      setFile(selectedFile);
+    };
+
   const onSubmit = async (data: AssetUploadFormData) => {
+    if (!mediaFile) {
+      setErrorMessage('Please select a media file.');
+      return;
+    }
+
     try {
       setIsLoading(true);
       setErrorMessage(undefined);
 
-      if (!file) {
-        setErrorMessage('Please select a file.');
-        return;
-      }
-
-      const { uploadUrl, fileKey } = await assetsService.getUploadUrl(
-        file.type,
-      );
-
-      await assetsService.uploadFile(uploadUrl, file);
+      const [fileKey, thumbnailKey] = await Promise.all([
+        assetsService.uploadToStorage(mediaFile, 'MEDIA'),
+        coverFile
+          ? assetsService.uploadToStorage(coverFile, 'THUMBNAIL')
+          : undefined,
+      ]);
 
       const asset = await assetsService.createAsset({
         title: data.title,
         type: data.type,
         fileKey,
+        thumbnailKey,
       });
 
       if (onCreated) {
         await onCreated();
         reset();
-        setFile(undefined);
-        setFileInputKey((k) => k + 1);
+        setMediaFile(undefined);
+        setCoverFile(undefined);
+        setFileInputsKey((key) => key + 1);
       } else {
         router.push(`/assets/${asset.id}`);
       }
@@ -125,22 +147,31 @@ export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
           )}
         </div>
 
-        <input
-          key={fileInputKey}
-          type="file"
-          accept={UPLOAD_ACCEPT_ATTRIBUTE}
-          onChange={(e) => {
-            const selectedFile = e.target.files?.[0];
-            if (selectedFile && !hasAllowedUploadExtension(selectedFile.name)) {
-              setErrorMessage(UNSUPPORTED_FORMAT_MESSAGE);
-              setFile(undefined);
-              e.target.value = '';
-              return;
-            }
-            setErrorMessage(undefined);
-            setFile(selectedFile);
-          }}
-        />
+        <div>
+          <label className="label-base" htmlFor="media-file">
+            Media file
+          </label>
+          <input
+            key={`media-${fileInputsKey}`}
+            id="media-file"
+            type="file"
+            accept={toAcceptAttribute(MEDIA_UPLOAD_EXTENSIONS)}
+            onChange={selectFile(MEDIA_UPLOAD_EXTENSIONS, setMediaFile)}
+          />
+        </div>
+
+        <div>
+          <label className="label-base" htmlFor="cover-file">
+            Cover image (optional)
+          </label>
+          <input
+            key={`cover-${fileInputsKey}`}
+            id="cover-file"
+            type="file"
+            accept={toAcceptAttribute(THUMBNAIL_UPLOAD_EXTENSIONS)}
+            onChange={selectFile(THUMBNAIL_UPLOAD_EXTENSIONS, setCoverFile)}
+          />
+        </div>
 
         <button className="btn-primary" disabled={isLoading} type="submit">
           {isLoading ? 'Uploading...' : 'Upload'}
