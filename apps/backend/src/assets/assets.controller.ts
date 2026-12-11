@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -22,6 +23,10 @@ import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../auth/auth.types';
 import { StorageService } from '../storage/storage.service';
+import {
+  ALLOWED_CONTENT_TYPES,
+  THUMBNAIL_KEY_PREFIX,
+} from './assets.constants';
 
 @Controller('assets')
 export class AssetsController {
@@ -102,9 +107,16 @@ export class AssetsController {
   @Post('upload-url')
   @UseGuards(JwtAuthGuard)
   async createUploadUrl(
-    @Body() { contentType }: CreateUploadUrlDto,
+    @Body() { contentType, kind }: CreateUploadUrlDto,
   ): Promise<{ uploadUrl: string; fileKey: string }> {
-    const fileKey = randomUUID();
+    if (!ALLOWED_CONTENT_TYPES[kind].includes(contentType)) {
+      throw new BadRequestException('Unsupported file type');
+    }
+
+    const fileKey =
+      kind === 'THUMBNAIL'
+        ? `${THUMBNAIL_KEY_PREFIX}${randomUUID()}`
+        : randomUUID();
     const uploadUrl = await this.storageService.getPresignedUploadUrl(
       fileKey,
       contentType,

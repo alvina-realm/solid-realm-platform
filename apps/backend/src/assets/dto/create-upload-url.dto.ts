@@ -1,9 +1,11 @@
-import { IsIn } from 'class-validator';
-import { ALLOWED_UPLOAD_CONTENT_TYPES } from '../assets.constants';
+import { IsIn, IsOptional, IsString } from 'class-validator';
+import { UPLOAD_KINDS, type UploadKind } from '../assets.constants';
 
 export class CreateUploadUrlDto {
-  @IsIn(ALLOWED_UPLOAD_CONTENT_TYPES, {
-    message: 'Unsupported file type',
-  })
+  @IsString()
   contentType: string;
+
+  @IsIn(UPLOAD_KINDS)
+  @IsOptional()
+  kind: UploadKind = 'MEDIA';
 }
