@@ -10,3 +10,6 @@ export const ALLOWED_UPLOAD_CONTENT_TYPES = [
   'video/mp4',
   'video/webm',
 ] as const;
+
+export const THUMBNAIL_KEY_PATTERN =
+  /^thumbnails\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
