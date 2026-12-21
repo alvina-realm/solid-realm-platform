@@ -6,6 +6,7 @@ import CatalogResults from '@/features/catalog/CatalogResults';
 import {
   type SearchParams,
   buildCatalogHref,
+  getCatalogThumbnailFormat,
   parseCatalogSearch,
 } from '@/features/catalog/catalogSearch';
 
@@ -29,7 +30,11 @@ export default function AssetsPage({ searchParams }: AssetsPageProps) {
       <div className="mt-8">
         <Suspense
           key={buildCatalogHref(search)}
-          fallback={<AssetGridSkeleton />}
+          fallback={
+            <AssetGridSkeleton
+              format={getCatalogThumbnailFormat(search.type)}
+            />
+          }
         >
           <CatalogResults search={search} />
         </Suspense>

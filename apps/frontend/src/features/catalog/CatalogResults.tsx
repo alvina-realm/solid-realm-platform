@@ -6,6 +6,7 @@ import {
   CATALOG_PAGE_SIZE,
   type CatalogSearch,
   buildCatalogHref,
+  getCatalogThumbnailFormat,
 } from './catalogSearch';
 
 interface CatalogResultsProps {
@@ -36,7 +37,10 @@ export default async function CatalogResults({ search }: CatalogResultsProps) {
 
   return (
     <>
-      <AssetGrid assets={items} />
+      <AssetGrid
+        assets={items}
+        format={getCatalogThumbnailFormat(search.type)}
+      />
       <CatalogPagination search={search} totalPages={totalPages} />
     </>
   );
