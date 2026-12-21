@@ -2,21 +2,12 @@ import apiClient from '@/lib/utils/apiClient';
 import { API_ENDPOINTS } from '@/lib/constants/api.constants';
 import type {
   Asset,
-  AssetType,
   CreateAssetPayload,
   PaginatedAssets,
   UploadKind,
 } from '@/lib/types/assets.types';
 
 export const assetsService = {
-  async getAll(type?: AssetType): Promise<PaginatedAssets> {
-    const response = await apiClient.get<PaginatedAssets>(
-      API_ENDPOINTS.ASSETS.BASE,
-      { params: type ? { type } : {} },
-    );
-    return response.data;
-  },
-
   async getById(id: string): Promise<Asset> {
     const response = await apiClient.get<Asset>(API_ENDPOINTS.ASSETS.BY_ID(id));
     return response.data;

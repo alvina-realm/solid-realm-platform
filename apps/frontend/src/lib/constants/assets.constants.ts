@@ -43,3 +43,9 @@ export const DEFAULT_THUMBNAILS = {
   AUDIO: '/thumbnails/default-audio.svg',
   VIDEO: '/thumbnails/default-video.svg',
 } as const satisfies Record<(typeof ASSET_TYPES)[number], string>;
+
+export const isAssetType = (
+  value: unknown,
+): value is (typeof ASSET_TYPES)[number] =>
+  typeof value === 'string' &&
+  (ASSET_TYPES as readonly string[]).includes(value);
