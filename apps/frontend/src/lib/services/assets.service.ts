@@ -1,4 +1,4 @@
-import instance from '@/lib/utils/axiosInstance';
+import apiClient from '@/lib/utils/apiClient';
 import { API_ENDPOINTS } from '@/lib/constants/api.constants';
 import type {
   Asset,
@@ -9,22 +9,20 @@ import type {
 
 export const assetsService = {
   async getAll(type?: AssetType): Promise<PaginatedAssets> {
-    const response = await instance.get<PaginatedAssets>(
-      API_ENDPOINTS.ASSETS.ALL,
+    const response = await apiClient.get<PaginatedAssets>(
+      API_ENDPOINTS.ASSETS.BASE,
       { params: type ? { type } : {} },
     );
     return response.data;
   },
 
   async getById(id: string): Promise<Asset> {
-    const response = await instance.get<Asset>(
-      `${API_ENDPOINTS.ASSETS.ALL}/${id}`,
-    );
+    const response = await apiClient.get<Asset>(API_ENDPOINTS.ASSETS.BY_ID(id));
     return response.data;
   },
 
   async getMine(): Promise<PaginatedAssets> {
-    const response = await instance.get<PaginatedAssets>(
+    const response = await apiClient.get<PaginatedAssets>(
       API_ENDPOINTS.ASSETS.MINE,
     );
     return response.data;
@@ -33,13 +31,13 @@ export const assetsService = {
   async getUploadUrl(
     contentType: string,
   ): Promise<{ uploadUrl: string; fileKey: string }> {
-    const response = await instance.post(API_ENDPOINTS.ASSETS.UPLOAD, {
+    const response = await apiClient.post(API_ENDPOINTS.ASSETS.UPLOAD_URL, {
       contentType,
     });
     return response.data;
   },
 
-  async uploadFileToR2(uploadUrl: string, file: File): Promise<void> {
+  async uploadFile(uploadUrl: string, file: File): Promise<void> {
     const response = await fetch(uploadUrl, {
       method: 'PUT',
       body: file,
@@ -51,25 +49,25 @@ export const assetsService = {
   },
 
   async createAsset(data: CreateAssetPayload): Promise<Asset> {
-    const response = await instance.post(API_ENDPOINTS.ASSETS.ALL, data);
+    const response = await apiClient.post(API_ENDPOINTS.ASSETS.BASE, data);
     return response.data;
   },
 
   async publish(id: string): Promise<Asset> {
-    const response = await instance.post<Asset>(
-      `${API_ENDPOINTS.ASSETS.ALL}/${id}/publish`,
+    const response = await apiClient.post<Asset>(
+      API_ENDPOINTS.ASSETS.PUBLISH(id),
     );
     return response.data;
   },
 
   async unpublish(id: string): Promise<Asset> {
-    const response = await instance.post<Asset>(
-      `${API_ENDPOINTS.ASSETS.ALL}/${id}/unpublish`,
+    const response = await apiClient.post<Asset>(
+      API_ENDPOINTS.ASSETS.UNPUBLISH(id),
     );
     return response.data;
   },
 
   async remove(id: string): Promise<void> {
-    await instance.delete(`${API_ENDPOINTS.ASSETS.ALL}/${id}`);
+    await apiClient.delete(API_ENDPOINTS.ASSETS.BY_ID(id));
   },
 };

@@ -1,4 +1,6 @@
-export type AssetType = 'AUDIO' | 'VIDEO';
+import type { ASSET_TYPES } from '@/lib/constants/assets.constants';
+
+export type AssetType = (typeof ASSET_TYPES)[number];
 export type AssetStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
 
 export interface Asset {
@@ -14,7 +16,7 @@ export interface Asset {
   status: AssetStatus;
   style: string[] | null;
   technicalSpecs: Record<string, unknown> | null;
-  title: string | null;
+  title: string;
   type: AssetType;
   fileUrl: string | null;
   fileKey: string | null;

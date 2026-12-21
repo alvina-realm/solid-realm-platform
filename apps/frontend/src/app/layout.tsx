@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { AuthProvider } from '@/contexts/AuthContext';
 import localFont from 'next/font/local';
+import { AuthProvider } from '@/contexts/AuthContext';
 import Navbar from '@/components/Navbar';
 
 import './globals.css';

@@ -11,25 +11,25 @@ export default function AssetsPage() {
   const [selectedType, setSelectedType] = useState<AssetType | undefined>(
     undefined,
   );
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState<string>();
 
   useEffect(() => {
-    const getAssets = async () => {
+    const fetchAssets = async () => {
       try {
-        const data = await assetsService.getAll(selectedType);
-        setAssets(data.items);
+        const result = await assetsService.getAll(selectedType);
+        setAssets(result.items);
       } catch {
-        setError('Unable to load the catalog. Please try again.');
+        setErrorMessage('Unable to load the catalog. Please try again.');
       } finally {
-        setLoading(false);
+        setIsLoading(false);
       }
     };
 
-    getAssets();
+    fetchAssets();
   }, [selectedType]);
 
-  if (loading) {
+  if (isLoading) {
     return (
       <main className="page-container">
         <p className="text-subtitle">Loading...</p>
@@ -44,8 +44,8 @@ export default function AssetsPage() {
       </div>
 
       <div className="mt-8">
-        {error ? (
-          <p className="text-subtitle">{error}</p>
+        {errorMessage ? (
+          <p className="text-subtitle">{errorMessage}</p>
         ) : (
           <AssetGrid assets={assets} />
         )}

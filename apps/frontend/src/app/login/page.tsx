@@ -7,10 +7,11 @@ import { useRouter } from 'next/navigation';
 import { loginSchema, type LoginFormData } from '@/lib/schemas/auth.schemas';
 import { authService } from '@/lib/services/auth.service';
 import { useAuth } from '@/contexts/AuthContext';
+import { getErrorMessage } from '@/lib/utils/getErrorMessage';
 
 export default function LoginPage() {
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string>();
+  const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const { login } = useAuth();
 
@@ -24,18 +25,18 @@ export default function LoginPage() {
 
   const onSubmit = async (data: LoginFormData) => {
     try {
-      setLoading(true);
-      setError('');
+      setIsLoading(true);
+      setErrorMessage(undefined);
 
       const response = await authService.login(data);
 
       await login(response.access_token);
 
       router.push('/dashboard');
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Login failed');
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error, 'Login failed'));
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   };
 
@@ -48,9 +49,9 @@ export default function LoginPage() {
         </div>
 
         <form className="form-spacing" onSubmit={handleSubmit(onSubmit)}>
-          {error && (
+          {errorMessage && (
             <div className="alert-error">
-              <p className="alert-error-text">{error}</p>
+              <p className="alert-error-text">{errorMessage}</p>
             </div>
           )}
 
@@ -90,8 +91,8 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <button className="btn-primary" disabled={loading} type="submit">
-            {loading ? 'Signing in...' : 'Sign in'}
+          <button className="btn-primary" disabled={isLoading} type="submit">
+            {isLoading ? 'Signing in...' : 'Sign in'}
           </button>
 
           <p className="text-muted">

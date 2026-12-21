@@ -5,6 +5,14 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { assetsService } from '@/lib/services/assets.service';
+import {
+  ASSET_TYPES,
+  ASSET_TYPE_LABELS,
+  UNSUPPORTED_FORMAT_MESSAGE,
+  UPLOAD_ACCEPT_ATTRIBUTE,
+  hasAllowedUploadExtension,
+} from '@/lib/constants/assets.constants';
+import { getErrorMessage } from '@/lib/utils/getErrorMessage';
 
 interface AssetUploadFormData {
   title: string;
@@ -15,13 +23,11 @@ interface AssetUploadFormProps {
   onCreated?: () => void | Promise<void>;
 }
 
-const ALLOWED_FILES = /\.(mp3|m4a|wav|ogg|mp4|webm)$/i;
-
 export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
-  const [file, setFile] = useState<File | null>(null);
+  const [file, setFile] = useState<File>();
   const [fileInputKey, setFileInputKey] = useState(0);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string>();
   const router = useRouter();
 
   const {
@@ -33,11 +39,11 @@ export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
 
   const onSubmit = async (data: AssetUploadFormData) => {
     try {
-      setLoading(true);
-      setError('');
+      setIsLoading(true);
+      setErrorMessage(undefined);
 
       if (!file) {
-        setError('Please select a file.');
+        setErrorMessage('Please select a file.');
         return;
       }
 
@@ -45,7 +51,7 @@ export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
         file.type,
       );
 
-      await assetsService.uploadFileToR2(uploadUrl, file);
+      await assetsService.uploadFile(uploadUrl, file);
 
       const asset = await assetsService.createAsset({
         title: data.title,
@@ -56,15 +62,15 @@ export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
       if (onCreated) {
         await onCreated();
         reset();
-        setFile(null);
+        setFile(undefined);
         setFileInputKey((k) => k + 1);
       } else {
         router.push(`/assets/${asset.id}`);
       }
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Upload failed');
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error, 'Upload failed'));
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   };
 
@@ -75,9 +81,9 @@ export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
       </div>
 
       <form className="form-spacing" onSubmit={handleSubmit(onSubmit)}>
-        {error && (
+        {errorMessage && (
           <div className="alert-error">
-            <p className="alert-error-text">{error}</p>
+            <p className="alert-error-text">{errorMessage}</p>
           </div>
         )}
 
@@ -108,8 +114,11 @@ export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
             {...register('type', { required: 'Type is required' })}
           >
             <option value="">Select type</option>
-            <option value="AUDIO">Audio</option>
-            <option value="VIDEO">Video</option>
+            {ASSET_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {ASSET_TYPE_LABELS[type]}
+              </option>
+            ))}
           </select>
           {errors.type && (
             <p className="error-message">{errors.type.message}</p>
@@ -119,24 +128,22 @@ export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
         <input
           key={fileInputKey}
           type="file"
-          accept=".mp3,.m4a,.wav,.ogg,.mp4,.webm"
+          accept={UPLOAD_ACCEPT_ATTRIBUTE}
           onChange={(e) => {
-            const selected = e.target.files?.[0] || null;
-            if (selected && !ALLOWED_FILES.test(selected.name)) {
-              setError(
-                'Unsupported format. Use MP3, M4A, WAV, OGG, MP4 or WebM.',
-              );
-              setFile(null);
+            const selectedFile = e.target.files?.[0];
+            if (selectedFile && !hasAllowedUploadExtension(selectedFile.name)) {
+              setErrorMessage(UNSUPPORTED_FORMAT_MESSAGE);
+              setFile(undefined);
               e.target.value = '';
               return;
             }
-            setError('');
-            setFile(selected);
+            setErrorMessage(undefined);
+            setFile(selectedFile);
           }}
         />
 
-        <button className="btn-primary" disabled={loading} type="submit">
-          {loading ? 'Uploading...' : 'Upload'}
+        <button className="btn-primary" disabled={isLoading} type="submit">
+          {isLoading ? 'Uploading...' : 'Upload'}
         </button>
       </form>
     </div>
