@@ -85,4 +85,10 @@ export class Asset {
 
   @Column({ type: 'text', nullable: true })
   fileKey: string | null;
+
+  @Column({ type: 'text', nullable: true })
+  thumbnailUrl: string | null;
+
+  @Column({ type: 'text', nullable: true })
+  thumbnailKey: string | null;
 }

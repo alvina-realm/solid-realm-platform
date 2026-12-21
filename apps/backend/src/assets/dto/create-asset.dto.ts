@@ -4,9 +4,12 @@ import {
   IsOptional,
   IsNumber,
   IsEnum,
+  IsUUID,
+  Matches,
 } from 'class-validator';
 
 import { AssetType } from '../asset.entity';
+import { THUMBNAIL_KEY_PATTERN } from '../assets.constants';
 
 export class CreateAssetDto {
   @IsString()
@@ -42,7 +45,11 @@ export class CreateAssetDto {
   @IsEnum(AssetType)
   type?: AssetType;
 
-  @IsString()
+  @IsUUID()
   @IsOptional()
   fileKey?: string;
+
+  @Matches(THUMBNAIL_KEY_PATTERN, { message: 'Invalid thumbnail key' })
+  @IsOptional()
+  thumbnailKey?: string;
 }

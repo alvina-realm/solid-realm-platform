@@ -5,6 +5,7 @@ import type {
   AssetType,
   CreateAssetPayload,
   PaginatedAssets,
+  UploadKind,
 } from '@/lib/types/assets.types';
 
 export const assetsService = {
@@ -30,9 +31,11 @@ export const assetsService = {
 
   async getUploadUrl(
     contentType: string,
+    kind: UploadKind,
   ): Promise<{ uploadUrl: string; fileKey: string }> {
     const response = await apiClient.post(API_ENDPOINTS.ASSETS.UPLOAD_URL, {
       contentType,
+      kind,
     });
     return response.data;
   },
@@ -46,6 +49,15 @@ export const assetsService = {
     if (!response.ok) {
       throw new Error('Upload to storage failed');
     }
+  },
+
+  async uploadToStorage(file: File, kind: UploadKind): Promise<string> {
+    const { uploadUrl, fileKey } = await assetsService.getUploadUrl(
+      file.type,
+      kind,
+    );
+    await assetsService.uploadFile(uploadUrl, file);
+    return fileKey;
   },
 
   async createAsset(data: CreateAssetPayload): Promise<Asset> {

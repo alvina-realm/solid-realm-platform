@@ -2,6 +2,7 @@ import type { ASSET_TYPES } from '@/lib/constants/assets.constants';
 
 export type AssetType = (typeof ASSET_TYPES)[number];
 export type AssetStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+export type UploadKind = 'MEDIA' | 'THUMBNAIL';
 
 export interface Asset {
   artist: string | null;
@@ -20,6 +21,8 @@ export interface Asset {
   type: AssetType;
   fileUrl: string | null;
   fileKey: string | null;
+  thumbnailUrl: string | null;
+  thumbnailKey: string | null;
 }
 
 export interface PaginatedAssets {
@@ -33,6 +36,7 @@ export interface CreateAssetPayload {
   title: string;
   type: AssetType;
   fileKey: string;
+  thumbnailKey?: string;
   artist?: string;
   description?: string;
   genre?: string[];

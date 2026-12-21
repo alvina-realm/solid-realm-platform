@@ -55,13 +55,11 @@ export class AssetsService {
     createAssetDto: CreateAssetDto,
     creatorId: string,
   ): Promise<Asset> {
-    const fileUrl = createAssetDto.fileKey
-      ? `${this.configService.get('R2_PUBLIC_URL')}/${createAssetDto.fileKey}`
-      : null;
     const asset = this.assetsRepository.create({
       ...createAssetDto,
       creatorId,
-      fileUrl,
+      fileUrl: this.toPublicUrl(createAssetDto.fileKey),
+      thumbnailUrl: this.toPublicUrl(createAssetDto.thumbnailKey),
     });
     return this.assetsRepository.save(asset);
   }
@@ -96,6 +94,14 @@ export class AssetsService {
     const asset = await this.findOwnedOrFail(id, creatorId);
 
     Object.assign(asset, updateAssetDto);
+
+    if (updateAssetDto.fileKey !== undefined) {
+      asset.fileUrl = this.toPublicUrl(updateAssetDto.fileKey);
+    }
+    if (updateAssetDto.thumbnailKey !== undefined) {
+      asset.thumbnailUrl = this.toPublicUrl(updateAssetDto.thumbnailKey);
+    }
+
     return this.assetsRepository.save(asset);
   }
 
@@ -113,6 +119,12 @@ export class AssetsService {
   async deleteById(id: string, creatorId: string): Promise<void> {
     await this.findOwnedOrFail(id, creatorId);
     await this.assetsRepository.delete(id);
+  }
+
+  private toPublicUrl(key: string | undefined): string | null {
+    return key
+      ? `${this.configService.getOrThrow<string>('R2_PUBLIC_URL')}/${key}`
+      : null;
   }
 
   private async findOwnedOrFail(id: string, creatorId: string): Promise<Asset> {
