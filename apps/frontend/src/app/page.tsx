@@ -1,42 +1,43 @@
-'use client';
-
-import { useEffect, useState } from 'react';
-import { assetsService } from '@/lib/services/assets.service';
-import type { Asset } from '@/lib/types/assets.types';
+import Link from 'next/link';
+import { Suspense } from 'react';
 import AssetGrid from '@/components/AssetGrid';
+import AssetGridSkeleton from '@/components/AssetGridSkeleton';
+import { CATALOG_PATH } from '@/features/catalog/catalogSearch';
+import { serverApi } from '@/lib/api/serverApi';
+
+export const dynamic = 'force-dynamic';
+
+const LATEST_ASSETS_COUNT = 6;
+
+async function LatestAssets() {
+  const { items, total } = await serverApi.fetchPublishedAssets({
+    limit: LATEST_ASSETS_COUNT,
+  });
+
+  return (
+    <>
+      <AssetGrid assets={items} />
+      {total > items.length && (
+        <Link
+          href={CATALOG_PATH}
+          className="label-base mt-10 inline-block transition-colors hover:text-[var(--color-text)]"
+        >
+          See all
+        </Link>
+      )}
+    </>
+  );
+}
 
 export default function HomePage() {
-  const [assets, setAssets] = useState<Asset[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState<string>();
-
-  useEffect(() => {
-    const fetchAssets = async () => {
-      try {
-        const result = await assetsService.getAll();
-        setAssets(result.items);
-      } catch {
-        setErrorMessage('Unable to load. Please try again.');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchAssets();
-  }, []);
-
   return (
     <main className="page-container">
       <h1 className="heading-display mt-12 text-center">Solid Realm</h1>
-
-      <div className="mt-12">
-        {isLoading ? (
-          <p className="text-subtitle">Loading...</p>
-        ) : errorMessage ? (
-          <p className="text-subtitle">{errorMessage}</p>
-        ) : (
-          <AssetGrid assets={assets} />
-        )}
-      </div>
+      <section aria-label="Latest releases" className="mt-12">
+        <Suspense fallback={<AssetGridSkeleton count={LATEST_ASSETS_COUNT} />}>
+          <LatestAssets />
+        </Suspense>
+      </section>
     </main>
   );
 }
