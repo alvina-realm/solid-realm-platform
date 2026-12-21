@@ -1,54 +1,38 @@
-'use client';
+import type { Metadata } from 'next';
+import { Suspense } from 'react';
+import AssetGridSkeleton from '@/components/AssetGridSkeleton';
+import CatalogFilters from '@/features/catalog/CatalogFilters';
+import CatalogResults from '@/features/catalog/CatalogResults';
+import {
+  type SearchParams,
+  buildCatalogHref,
+  parseCatalogSearch,
+} from '@/features/catalog/catalogSearch';
 
-import { useEffect, useState } from 'react';
-import { Asset, AssetType } from '@/lib/types/assets.types';
-import { assetsService } from '@/lib/services/assets.service';
-import AssetFilters from '@/components/AssetFilters';
-import AssetGrid from '@/components/AssetGrid';
+export const metadata: Metadata = {
+  title: 'Catalog | Solid Realm',
+};
 
-export default function AssetsPage() {
-  const [assets, setAssets] = useState<Asset[]>([]);
-  const [selectedType, setSelectedType] = useState<AssetType | undefined>(
-    undefined,
-  );
-  const [isLoading, setIsLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState<string>();
+interface AssetsPageProps {
+  searchParams: SearchParams;
+}
 
-  useEffect(() => {
-    const fetchAssets = async () => {
-      try {
-        const result = await assetsService.getAll(selectedType);
-        setAssets(result.items);
-      } catch {
-        setErrorMessage('Unable to load the catalog. Please try again.');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchAssets();
-  }, [selectedType]);
-
-  if (isLoading) {
-    return (
-      <main className="page-container">
-        <p className="text-subtitle">Loading...</p>
-      </main>
-    );
-  }
+export default function AssetsPage({ searchParams }: AssetsPageProps) {
+  const search = parseCatalogSearch(searchParams);
 
   return (
     <main className="page-container">
+      <h1 className="sr-only">Catalog</h1>
       <div className="mt-8">
-        <AssetFilters selected={selectedType} onSelect={setSelectedType} />
+        <CatalogFilters activeType={search.type} />
       </div>
-
       <div className="mt-8">
-        {errorMessage ? (
-          <p className="text-subtitle">{errorMessage}</p>
-        ) : (
-          <AssetGrid assets={assets} />
-        )}
+        <Suspense
+          key={buildCatalogHref(search)}
+          fallback={<AssetGridSkeleton />}
+        >
+          <CatalogResults search={search} />
+        </Suspense>
       </div>
     </main>
   );
