@@ -3,6 +3,7 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UsersService } from '../users/users.service';
@@ -16,7 +17,12 @@ export class AuthService {
   constructor(
     private usersService: UsersService,
     private jwtService: JwtService,
+    private configService: ConfigService,
   ) {}
+
+  isRegistrationOpen(): boolean {
+    return this.configService.get<string>('REGISTRATION_ENABLED') === 'true';
+  }
 
   async register({ email, password, name }: RegisterDto) {
     const existingUser = await this.usersService.findByEmail(email);
