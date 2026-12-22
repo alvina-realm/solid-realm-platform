@@ -19,25 +19,18 @@ export default function CatalogFilters({ activeType }: CatalogFiltersProps) {
   return (
     <nav aria-label="Filter by type">
       <ul className="flex gap-6">
-        {FILTERS.map(({ type, label }) => {
-          const isActive = type === activeType;
-          return (
-            <li key={label}>
-              <Link
-                href={buildCatalogHref({ type })}
-                scroll={false}
-                aria-current={isActive ? 'page' : undefined}
-                className={`label-base transition-colors hover:text-[var(--color-text)] ${
-                  isActive
-                    ? 'text-[var(--color-text)] underline underline-offset-8'
-                    : ''
-                }`}
-              >
-                {label}
-              </Link>
-            </li>
-          );
-        })}
+        {FILTERS.map(({ type, label }) => (
+          <li key={label}>
+            <Link
+              href={buildCatalogHref({ type })}
+              scroll={false}
+              aria-current={type === activeType ? 'page' : undefined}
+              className="link-label"
+            >
+              {label}
+            </Link>
+          </li>
+        ))}
       </ul>
     </nav>
   );

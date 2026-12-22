@@ -16,7 +16,7 @@ export default function AssetGrid({
     return <p className="text-subtitle">{emptyMessage}</p>;
   }
   return (
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="asset-grid">
       {assets.map((asset) => (
         <AssetCard key={asset.id} asset={asset} format={format} />
       ))}
