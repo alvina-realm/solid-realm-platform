@@ -1,5 +1,6 @@
 import { API_ENDPOINTS } from '@/lib/constants/api.constants';
 import type { AssetType, PaginatedAssets } from '@/lib/types/assets.types';
+import type { RegistrationStatus } from '@/lib/types/auth.types';
 
 export const PUBLIC_DATA_REVALIDATE_SECONDS = 30;
 
@@ -48,4 +49,7 @@ export const serverApi = {
       limit,
       type,
     }),
+
+  fetchRegistrationStatus: () =>
+    fetchJson<RegistrationStatus>(API_ENDPOINTS.AUTH.REGISTRATION),
 };

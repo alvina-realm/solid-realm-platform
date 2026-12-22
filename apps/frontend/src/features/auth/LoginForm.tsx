@@ -12,7 +12,11 @@ import { getErrorMessage } from '@/lib/utils/getErrorMessage';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 
-export default function LoginForm() {
+interface LoginFormProps {
+  isRegistrationOpen: boolean;
+}
+
+export default function LoginForm({ isRegistrationOpen }: LoginFormProps) {
   const [errorMessage, setErrorMessage] = useState<string>();
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
@@ -83,12 +87,14 @@ export default function LoginForm() {
         Sign in
       </Button>
 
-      <p className="text-muted">
-        Don't have an account?{' '}
-        <Link href="/register" className="link-primary">
-          Sign up
-        </Link>
-      </p>
+      {isRegistrationOpen && (
+        <p className="text-muted">
+          Don't have an account?{' '}
+          <Link href="/register" className="link-primary">
+            Sign up
+          </Link>
+        </p>
+      )}
     </form>
   );
 }

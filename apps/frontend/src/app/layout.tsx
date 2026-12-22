@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 import { AuthProvider } from '@/contexts/AuthContext';
 import Navbar from '@/components/Navbar';
 import { ToastProvider } from '@/components/ui/Toast';
+import { getIsRegistrationOpen } from '@/features/auth/registration';
 
 import './globals.css';
 
@@ -26,11 +27,13 @@ export const metadata: Metadata = {
   title: 'Solid Realm',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const isRegistrationOpen = await getIsRegistrationOpen();
+
   return (
     <html lang="en" className="scroll-smooth">
       <body
@@ -38,7 +41,7 @@ export default function RootLayout({
       >
         <ToastProvider>
           <AuthProvider>
-            <Navbar />
+            <Navbar isRegistrationOpen={isRegistrationOpen} />
             {children}
           </AuthProvider>
         </ToastProvider>
