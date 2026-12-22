@@ -53,6 +53,10 @@
   .surface-placeholder {
     background-color: var(--color-surface);
   }
+
+  .skeleton {
+    @apply surface-placeholder animate-pulse;
+  }
 }
 
 /* ==========================================================================
@@ -124,24 +128,93 @@
    BUTTONS
    ========================================================================== */
 @layer components {
-  .btn-base {
-    @apply border px-6 py-2 text-sm font-medium uppercase tracking-wide transition-colors;
+  .btn {
+    @apply inline-block border px-6 py-2 text-center text-sm font-medium uppercase tracking-wide transition-colors;
   }
 
-  .btn-primary {
-    @apply btn-base w-full;
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-40;
+  }
+
+  .btn--primary {
     background-color: var(--color-accent);
     border-color: var(--color-accent);
     color: var(--color-bg);
   }
 
-  .btn-primary:hover {
+  .btn--primary:hover:not(:disabled) {
     background-color: transparent;
     color: var(--color-accent);
   }
 
-  .btn-primary:disabled {
-    @apply cursor-not-allowed opacity-40;
+  .btn--secondary {
+    border-color: var(--color-border);
+    color: var(--color-text);
+  }
+
+  .btn--secondary:hover:not(:disabled) {
+    border-color: var(--color-text);
+  }
+}
+
+/* ==========================================================================
+   TOASTS
+   ========================================================================== */
+@layer components {
+  .toast-viewport {
+    @apply fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3;
+  }
+
+  .toast {
+    @apply flex items-center gap-4 border px-4 py-3 text-sm;
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+    color: var(--color-text);
+  }
+
+  .toast--success {
+    border-color: var(--color-text-muted);
+  }
+
+  .toast--error {
+    border-color: #a33;
+  }
+
+  .toast__dismiss {
+    @apply text-base leading-none transition-colors;
+    color: var(--color-text-muted);
+  }
+
+  .toast__dismiss:hover {
+    color: var(--color-text);
+  }
+}
+
+/* ==========================================================================
+   MODALS
+   ========================================================================== */
+@layer components {
+  .modal {
+    @apply m-auto w-full max-w-md border;
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+    color: var(--color-text);
+  }
+
+  .modal::backdrop {
+    background-color: rgb(4 9 26 / 0.75);
+  }
+
+  .modal__content {
+    @apply p-8;
+  }
+
+  .modal__title {
+    @apply mb-3 text-lg font-medium;
+  }
+
+  .modal__actions {
+    @apply mt-8 flex justify-end gap-3;
   }
 }
 

@@ -7,6 +7,7 @@ import { assetsService } from '@/lib/services/assets.service';
 import { Asset } from '@/lib/types/assets.types';
 import AssetUploadForm from '@/components/AssetUploadForm';
 import DashboardAssetList from '@/components/DashboardAssetList';
+import { ButtonLink } from '@/components/ui/Button';
 
 export default function DashboardPage() {
   const { user, isLoading } = useAuth();
@@ -55,9 +56,7 @@ export default function DashboardPage() {
           <p className="text-subtitle">Welcome, {user.email}</p>
         </div>
         <div className="flex gap-3">
-          <a href="#upload" className="btn-base">
-            Upload
-          </a>
+          <ButtonLink href="#upload">Upload</ButtonLink>
         </div>
       </div>
 

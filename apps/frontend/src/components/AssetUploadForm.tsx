@@ -15,6 +15,11 @@ import {
 } from '@/lib/constants/assets.constants';
 import type { AssetType } from '@/lib/types/assets.types';
 import { getErrorMessage } from '@/lib/utils/getErrorMessage';
+import { Button } from '@/components/ui/Button';
+import { Field, getFieldErrorId } from '@/components/ui/Field';
+import { Input } from '@/components/ui/Input';
+import { useToast } from '@/components/ui/Toast';
+import { cx } from '@/lib/utils/cx';
 
 interface AssetUploadFormData {
   title: string;
@@ -32,6 +37,7 @@ export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
   const router = useRouter();
+  const { showToast } = useToast();
 
   const {
     register,
@@ -80,6 +86,8 @@ export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
         thumbnailKey,
       });
 
+      showToast(`"${asset.title}" uploaded`);
+
       if (onCreated) {
         await onCreated();
         reset();
@@ -109,30 +117,22 @@ export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
           </div>
         )}
 
-        <div>
-          <label className="label-base" htmlFor="title">
-            Title
-          </label>
-          <input
-            autoComplete="off"
-            className="input-base"
-            id="title"
-            placeholder="Title"
-            type="text"
-            {...register('title', { required: 'Title is required' })}
-          />
-          {errors.title && (
-            <p className="error-message">{errors.title.message}</p>
-          )}
-        </div>
+        <Input
+          id="title"
+          label="Title"
+          autoComplete="off"
+          placeholder="Title"
+          type="text"
+          error={errors.title?.message}
+          {...register('title', { required: 'Title is required' })}
+        />
 
-        <div>
-          <label className="label-base" htmlFor="type">
-            Type
-          </label>
+        <Field htmlFor="type" label="Type" error={errors.type?.message}>
           <select
-            className="input-base"
             id="type"
+            aria-invalid={errors.type ? true : undefined}
+            aria-describedby={errors.type ? getFieldErrorId('type') : undefined}
+            className={cx('input-base', errors.type && 'input-error')}
             {...register('type', { required: 'Type is required' })}
           >
             <option value="">Select type</option>
@@ -142,15 +142,9 @@ export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
               </option>
             ))}
           </select>
-          {errors.type && (
-            <p className="error-message">{errors.type.message}</p>
-          )}
-        </div>
+        </Field>
 
-        <div>
-          <label className="label-base" htmlFor="media-file">
-            Media file
-          </label>
+        <Field htmlFor="media-file" label="Media file">
           <input
             key={`media-${fileInputsKey}`}
             id="media-file"
@@ -158,12 +152,9 @@ export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
             accept={toAcceptAttribute(MEDIA_UPLOAD_EXTENSIONS)}
             onChange={selectFile(MEDIA_UPLOAD_EXTENSIONS, setMediaFile)}
           />
-        </div>
+        </Field>
 
-        <div>
-          <label className="label-base" htmlFor="cover-file">
-            Cover image (optional)
-          </label>
+        <Field htmlFor="cover-file" label="Cover image (optional)">
           <input
             key={`cover-${fileInputsKey}`}
             id="cover-file"
@@ -171,11 +162,17 @@ export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
             accept={toAcceptAttribute(THUMBNAIL_UPLOAD_EXTENSIONS)}
             onChange={selectFile(THUMBNAIL_UPLOAD_EXTENSIONS, setCoverFile)}
           />
-        </div>
+        </Field>
 
-        <button className="btn-primary" disabled={isLoading} type="submit">
-          {isLoading ? 'Uploading...' : 'Upload'}
-        </button>
+        <Button
+          type="submit"
+          variant="primary"
+          isFullWidth
+          isLoading={isLoading}
+          loadingLabel="Uploading..."
+        >
+          Upload
+        </Button>
       </form>
     </div>
   );
