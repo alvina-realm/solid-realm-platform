@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { Button, ButtonLink } from '@/components/ui/Button';
+import { ConfirmDialog } from '@/components/ui/Modal';
+import { useToast } from '@/components/ui/Toast';
 import { assetsService } from '@/lib/services/assets.service';
 import type { Asset } from '@/lib/types/assets.types';
 import { getErrorMessage } from '@/lib/utils/getErrorMessage';
@@ -20,16 +22,17 @@ export default function DashboardAssetList({
   emptyMessage = 'No uploads yet.',
 }: DashboardAssetListProps) {
   const [pendingAssetId, setPendingAssetId] = useState<string>();
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [assetToDelete, setAssetToDelete] = useState<Asset>();
+  const { showToast } = useToast();
 
-  const runAssetAction = async (id: string, action: () => Promise<void>) => {
+  const runAssetAction = async (id: string, action: () => Promise<string>) => {
     setPendingAssetId(id);
-    setErrorMessage(undefined);
     try {
-      await action();
+      showToast(await action());
     } catch (error) {
-      setErrorMessage(
+      showToast(
         getErrorMessage(error, 'Action failed. Please try again.'),
+        'error',
       );
     } finally {
       setPendingAssetId(undefined);
@@ -43,15 +46,17 @@ export default function DashboardAssetList({
           ? await assetsService.unpublish(asset.id)
           : await assetsService.publish(asset.id);
       onAssetUpdated(updated);
+      return `"${updated.title}" ${
+        updated.status === 'PUBLISHED' ? 'published' : 'unpublished'
+      }`;
     });
 
   const deleteAsset = (asset: Asset) => {
-    if (!window.confirm(`Delete "${asset.title}"? This cannot be undone.`)) {
-      return;
-    }
+    setAssetToDelete(undefined);
     runAssetAction(asset.id, async () => {
       await assetsService.remove(asset.id);
       onAssetDeleted(asset.id);
+      return `"${asset.title}" deleted`;
     });
   };
 
@@ -60,8 +65,7 @@ export default function DashboardAssetList({
   }
 
   return (
-    <div>
-      {errorMessage && <p className="error-message">{errorMessage}</p>}
+    <>
       <ul>
         {assets.map((asset) => {
           const isPublished = asset.status === 'PUBLISHED';
@@ -94,7 +98,10 @@ export default function DashboardAssetList({
                 >
                   {isPublished ? 'Unpublish' : 'Publish'}
                 </Button>
-                <Button onClick={() => deleteAsset(asset)} disabled={isPending}>
+                <Button
+                  onClick={() => setAssetToDelete(asset)}
+                  disabled={isPending}
+                >
                   Delete
                 </Button>
               </div>
@@ -102,6 +109,16 @@ export default function DashboardAssetList({
           );
         })}
       </ul>
-    </div>
+      {assetToDelete && (
+        <ConfirmDialog
+          isOpen
+          title="Delete this upload?"
+          message={`"${assetToDelete.title}" will be removed. This cannot be undone.`}
+          confirmLabel="Delete"
+          onConfirm={() => deleteAsset(assetToDelete)}
+          onCancel={() => setAssetToDelete(undefined)}
+        />
+      )}
+    </>
   );
 }

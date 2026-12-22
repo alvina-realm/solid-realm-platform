@@ -18,6 +18,7 @@ import { getErrorMessage } from '@/lib/utils/getErrorMessage';
 import { Button } from '@/components/ui/Button';
 import { Field, getFieldErrorId } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
+import { useToast } from '@/components/ui/Toast';
 import { cx } from '@/lib/utils/cx';
 
 interface AssetUploadFormData {
@@ -36,6 +37,7 @@ export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
   const router = useRouter();
+  const { showToast } = useToast();
 
   const {
     register,
@@ -83,6 +85,8 @@ export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
         fileKey,
         thumbnailKey,
       });
+
+      showToast(`"${asset.title}" uploaded`);
 
       if (onCreated) {
         await onCreated();
