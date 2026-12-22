@@ -1,5 +1,7 @@
 'use client';
 
+import { Button } from '@/components/ui/Button';
+
 interface ErrorPageProps {
   reset: () => void;
 }
@@ -10,9 +12,9 @@ export default function ErrorPage({ reset }: ErrorPageProps) {
       <p className="text-subtitle mt-8">
         Something went wrong while loading this page.
       </p>
-      <button type="button" onClick={reset} className="btn-base mt-6">
+      <Button onClick={reset} className="mt-6">
         Try again
-      </button>
+      </Button>
     </main>
   );
 }

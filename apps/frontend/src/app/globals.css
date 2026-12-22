@@ -124,24 +124,32 @@
    BUTTONS
    ========================================================================== */
 @layer components {
-  .btn-base {
-    @apply border px-6 py-2 text-sm font-medium uppercase tracking-wide transition-colors;
+  .btn {
+    @apply inline-block border px-6 py-2 text-center text-sm font-medium uppercase tracking-wide transition-colors;
   }
 
-  .btn-primary {
-    @apply btn-base w-full;
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-40;
+  }
+
+  .btn--primary {
     background-color: var(--color-accent);
     border-color: var(--color-accent);
     color: var(--color-bg);
   }
 
-  .btn-primary:hover {
+  .btn--primary:hover:not(:disabled) {
     background-color: transparent;
     color: var(--color-accent);
   }
 
-  .btn-primary:disabled {
-    @apply cursor-not-allowed opacity-40;
+  .btn--secondary {
+    border-color: var(--color-border);
+    color: var(--color-text);
+  }
+
+  .btn--secondary:hover:not(:disabled) {
+    border-color: var(--color-text);
   }
 }
 

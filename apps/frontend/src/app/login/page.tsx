@@ -8,6 +8,7 @@ import { loginSchema, type LoginFormData } from '@/lib/schemas/auth.schemas';
 import { authService } from '@/lib/services/auth.service';
 import { useAuth } from '@/contexts/AuthContext';
 import { getErrorMessage } from '@/lib/utils/getErrorMessage';
+import { Button } from '@/components/ui/Button';
 
 export default function LoginPage() {
   const [errorMessage, setErrorMessage] = useState<string>();
@@ -91,9 +92,15 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <button className="btn-primary" disabled={isLoading} type="submit">
-            {isLoading ? 'Signing in...' : 'Sign in'}
-          </button>
+          <Button
+            type="submit"
+            variant="primary"
+            isFullWidth
+            isLoading={isLoading}
+            loadingLabel="Signing in..."
+          >
+            Sign in
+          </Button>
 
           <p className="text-muted">
             Don't have an account?{' '}

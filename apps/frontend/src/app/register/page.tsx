@@ -11,6 +11,7 @@ import {
 import { authService } from '@/lib/services/auth.service';
 import { useAuth } from '@/contexts/AuthContext';
 import { getErrorMessage } from '@/lib/utils/getErrorMessage';
+import { Button } from '@/components/ui/Button';
 
 export default function RegisterPage() {
   const [errorMessage, setErrorMessage] = useState<string>();
@@ -132,9 +133,15 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          <button className="btn-primary" disabled={isLoading} type="submit">
-            {isLoading ? 'Signing up...' : 'Sign up'}
-          </button>
+          <Button
+            type="submit"
+            variant="primary"
+            isFullWidth
+            isLoading={isLoading}
+            loadingLabel="Signing up..."
+          >
+            Sign up
+          </Button>
 
           <p className="text-muted">
             Already have an account?{' '}

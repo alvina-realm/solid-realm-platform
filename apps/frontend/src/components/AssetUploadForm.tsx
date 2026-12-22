@@ -15,6 +15,7 @@ import {
 } from '@/lib/constants/assets.constants';
 import type { AssetType } from '@/lib/types/assets.types';
 import { getErrorMessage } from '@/lib/utils/getErrorMessage';
+import { Button } from '@/components/ui/Button';
 
 interface AssetUploadFormData {
   title: string;
@@ -173,9 +174,15 @@ export default function AssetUploadForm({ onCreated }: AssetUploadFormProps) {
           />
         </div>
 
-        <button className="btn-primary" disabled={isLoading} type="submit">
-          {isLoading ? 'Uploading...' : 'Upload'}
-        </button>
+        <Button
+          type="submit"
+          variant="primary"
+          isFullWidth
+          isLoading={isLoading}
+          loadingLabel="Uploading..."
+        >
+          Upload
+        </Button>
       </form>
     </div>
   );

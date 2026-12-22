@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import { Button, ButtonLink } from '@/components/ui/Button';
 import { assetsService } from '@/lib/services/assets.service';
 import type { Asset } from '@/lib/types/assets.types';
 import { getErrorMessage } from '@/lib/utils/getErrorMessage';
@@ -82,11 +82,8 @@ export default function DashboardAssetList({
                 </p>
               </div>
               <div className="flex gap-3">
-                <Link href={`/assets/${asset.id}`} className="btn-base">
-                  View
-                </Link>
-                <button
-                  className="btn-base disabled:cursor-not-allowed disabled:opacity-40"
+                <ButtonLink href={`/assets/${asset.id}`}>View</ButtonLink>
+                <Button
                   onClick={() => togglePublication(asset)}
                   disabled={isPending || (!isPublished && !hasFile)}
                   title={
@@ -96,14 +93,10 @@ export default function DashboardAssetList({
                   }
                 >
                   {isPublished ? 'Unpublish' : 'Publish'}
-                </button>
-                <button
-                  className="btn-base disabled:cursor-not-allowed disabled:opacity-40"
-                  onClick={() => deleteAsset(asset)}
-                  disabled={isPending}
-                >
+                </Button>
+                <Button onClick={() => deleteAsset(asset)} disabled={isPending}>
                   Delete
-                </button>
+                </Button>
               </div>
             </li>
           );
