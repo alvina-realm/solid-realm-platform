@@ -16,7 +16,7 @@ interface PageLinkProps {
 function PageLink({ page, search, rel, children }: PageLinkProps) {
   if (page === undefined) {
     return (
-      <span aria-disabled="true" className="label-base opacity-40">
+      <span aria-disabled="true" className="link-label">
         {children}
       </span>
     );
@@ -25,7 +25,7 @@ function PageLink({ page, search, rel, children }: PageLinkProps) {
     <Link
       href={buildCatalogHref({ ...search, page })}
       rel={rel}
-      className="label-base transition-colors hover:text-[var(--color-text)]"
+      className="link-label"
     >
       {children}
     </Link>

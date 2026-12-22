@@ -45,6 +45,14 @@
   .card-container {
     @apply mx-auto w-full max-w-md space-y-8;
   }
+
+  .asset-grid {
+    @apply grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3;
+  }
+
+  .surface-placeholder {
+    background-color: var(--color-surface);
+  }
 }
 
 /* ==========================================================================
@@ -164,6 +172,23 @@
 
   .link-primary:hover {
     color: var(--color-text-muted);
+  }
+
+  .link-label {
+    @apply label-base transition-colors;
+  }
+
+  .link-label:hover,
+  .link-label[aria-current='page'] {
+    color: var(--color-text);
+  }
+
+  .link-label[aria-current='page'] {
+    @apply underline underline-offset-8;
+  }
+
+  .link-label[aria-disabled='true'] {
+    @apply pointer-events-none opacity-40;
   }
 
   .text-muted {

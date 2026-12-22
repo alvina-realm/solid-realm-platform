@@ -1,3 +1,5 @@
+import type { ThumbnailFormat } from '@/lib/types/assets.types';
+
 export const ASSET_TYPES = ['AUDIO', 'VIDEO'] as const;
 
 export const ASSET_TYPE_LABELS = {
@@ -40,9 +42,23 @@ export const hasAllowedExtension = (
 };
 
 export const DEFAULT_THUMBNAILS = {
-  AUDIO: '/thumbnails/default-audio.svg',
-  VIDEO: '/thumbnails/default-video.svg',
-} as const satisfies Record<(typeof ASSET_TYPES)[number], string>;
+  square: {
+    AUDIO: '/thumbnails/default-audio-square.svg',
+    VIDEO: '/thumbnails/default-video-square.svg',
+  },
+  widescreen: {
+    AUDIO: '/thumbnails/default-audio-widescreen.svg',
+    VIDEO: '/thumbnails/default-video-widescreen.svg',
+  },
+} as const satisfies Record<
+  ThumbnailFormat,
+  Record<(typeof ASSET_TYPES)[number], string>
+>;
+
+export const THUMBNAIL_ASPECT_CLASSES = {
+  square: 'aspect-square',
+  widescreen: 'aspect-video',
+} as const satisfies Record<ThumbnailFormat, string>;
 
 export const isAssetType = (
   value: unknown,

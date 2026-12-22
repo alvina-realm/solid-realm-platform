@@ -61,7 +61,9 @@ export default function AssetDetailPage({
             {asset.type === 'AUDIO' ? (
               <>
                 <img
-                  src={asset.thumbnailUrl ?? DEFAULT_THUMBNAILS.AUDIO}
+                  src={
+                    asset.thumbnailUrl ?? DEFAULT_THUMBNAILS.widescreen.AUDIO
+                  }
                   alt=""
                   className="absolute inset-0 h-full w-full object-cover"
                 />

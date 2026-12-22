@@ -18,10 +18,7 @@ async function LatestAssets() {
     <>
       <AssetGrid assets={items} />
       {total > items.length && (
-        <Link
-          href={CATALOG_PATH}
-          className="label-base mt-10 inline-block transition-colors hover:text-[var(--color-text)]"
-        >
+        <Link href={CATALOG_PATH} className="link-label mt-10 inline-block">
           See all
         </Link>
       )}

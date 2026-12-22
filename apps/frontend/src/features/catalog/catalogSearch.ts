@@ -1,5 +1,5 @@
 import { isAssetType } from '@/lib/constants/assets.constants';
-import type { AssetType } from '@/lib/types/assets.types';
+import type { AssetType, ThumbnailFormat } from '@/lib/types/assets.types';
 
 export const CATALOG_PATH = '/assets';
 export const CATALOG_PAGE_SIZE = 24;
@@ -28,6 +28,10 @@ export const parseCatalogSearch = (
     page: parsePage(firstValue(searchParams.page)),
   };
 };
+
+export const getCatalogThumbnailFormat = (
+  type: AssetType | undefined,
+): ThumbnailFormat => (type === 'VIDEO' ? 'widescreen' : 'square');
 
 export const buildCatalogHref = ({
   type,

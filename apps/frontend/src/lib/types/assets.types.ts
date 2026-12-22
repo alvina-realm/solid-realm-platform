@@ -3,6 +3,7 @@ import type { ASSET_TYPES } from '@/lib/constants/assets.constants';
 export type AssetType = (typeof ASSET_TYPES)[number];
 export type AssetStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
 export type UploadKind = 'MEDIA' | 'THUMBNAIL';
+export type ThumbnailFormat = 'square' | 'widescreen';
 
 export interface Asset {
   artist: string | null;
