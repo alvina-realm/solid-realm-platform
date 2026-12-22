@@ -53,6 +53,10 @@
   .surface-placeholder {
     background-color: var(--color-surface);
   }
+
+  .skeleton {
+    @apply surface-placeholder animate-pulse;
+  }
 }
 
 /* ==========================================================================
