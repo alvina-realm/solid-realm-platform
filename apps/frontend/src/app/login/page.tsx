@@ -9,6 +9,7 @@ import { authService } from '@/lib/services/auth.service';
 import { useAuth } from '@/contexts/AuthContext';
 import { getErrorMessage } from '@/lib/utils/getErrorMessage';
 import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
 
 export default function LoginPage() {
   const [errorMessage, setErrorMessage] = useState<string>();
@@ -57,39 +58,25 @@ export default function LoginPage() {
           )}
 
           <div className="input-group">
-            <div>
-              <label className="label-base" htmlFor="email">
-                Email address
-              </label>
-              <input
-                autoComplete="off"
-                className="input-base"
-                id="email"
-                placeholder="you@example.com"
-                type="email"
-                {...register('email')}
-              />
-              {errors.email && (
-                <p className="error-message">{errors.email.message}</p>
-              )}
-            </div>
+            <Input
+              id="email"
+              label="Email address"
+              autoComplete="off"
+              placeholder="you@example.com"
+              type="email"
+              error={errors.email?.message}
+              {...register('email')}
+            />
 
-            <div>
-              <label className="label-base" htmlFor="password">
-                Password
-              </label>
-              <input
-                autoComplete="off"
-                className="input-base"
-                id="password"
-                placeholder="••••••••"
-                type="password"
-                {...register('password')}
-              />
-              {errors.password && (
-                <p className="error-message">{errors.password.message}</p>
-              )}
-            </div>
+            <Input
+              id="password"
+              label="Password"
+              autoComplete="off"
+              placeholder="••••••••"
+              type="password"
+              error={errors.password?.message}
+              {...register('password')}
+            />
           </div>
 
           <Button

@@ -12,6 +12,7 @@ import { authService } from '@/lib/services/auth.service';
 import { useAuth } from '@/contexts/AuthContext';
 import { getErrorMessage } from '@/lib/utils/getErrorMessage';
 import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
 
 export default function RegisterPage() {
   const [errorMessage, setErrorMessage] = useState<string>();
@@ -62,75 +63,45 @@ export default function RegisterPage() {
           )}
 
           <div className="input-group">
-            <div>
-              <label className="label-base" htmlFor="email">
-                Email address
-              </label>
-              <input
-                autoComplete="off"
-                className="input-base"
-                id="email"
-                placeholder="you@example.com"
-                type="email"
-                {...register('email')}
-              />
-              {errors.email && (
-                <p className="error-message">{errors.email.message}</p>
-              )}
-            </div>
+            <Input
+              id="email"
+              label="Email address"
+              autoComplete="off"
+              placeholder="you@example.com"
+              type="email"
+              error={errors.email?.message}
+              {...register('email')}
+            />
 
-            <div>
-              <label className="label-base" htmlFor="password">
-                Password
-              </label>
-              <input
-                autoComplete="off"
-                className="input-base"
-                id="password"
-                placeholder="••••••••"
-                type="password"
-                {...register('password')}
-              />
-              {errors.password && (
-                <p className="error-message">{errors.password.message}</p>
-              )}
-            </div>
+            <Input
+              id="password"
+              label="Password"
+              autoComplete="off"
+              placeholder="••••••••"
+              type="password"
+              error={errors.password?.message}
+              {...register('password')}
+            />
 
-            <div>
-              <label className="label-base" htmlFor="passwordConfirm">
-                Confirm password
-              </label>
-              <input
-                autoComplete="off"
-                className="input-base"
-                id="passwordConfirm"
-                placeholder="••••••••"
-                type="password"
-                {...register('passwordConfirm')}
-              />
-              {errors.passwordConfirm && (
-                <p className="error-message">
-                  {errors.passwordConfirm.message}
-                </p>
-              )}
-            </div>
+            <Input
+              id="passwordConfirm"
+              label="Confirm password"
+              autoComplete="off"
+              placeholder="••••••••"
+              type="password"
+              error={errors.passwordConfirm?.message}
+              {...register('passwordConfirm')}
+            />
 
-            <div>
-              <label className="label-base" htmlFor="name">
-                Name (optional)
-              </label>
-              <input
-                autoComplete="off"
-                className="input-base"
-                id="name"
-                placeholder="Your name"
-                type="text"
-                {...register('name')}
-              />
-              {errors.name && (
-                <p className="error-message">{errors.name.message}</p>
-              )}
-            </div>
+            <Input
+              id="name"
+              label="Name (optional)"
+              autoComplete="off"
+              placeholder="Your name"
+              type="text"
+              error={errors.name?.message}
+              {...register('name')}
+            />
           </div>
 
           <Button
