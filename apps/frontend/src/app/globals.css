@@ -191,6 +191,34 @@
 }
 
 /* ==========================================================================
+   MODALS
+   ========================================================================== */
+@layer components {
+  .modal {
+    @apply m-auto w-full max-w-md border;
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+    color: var(--color-text);
+  }
+
+  .modal::backdrop {
+    background-color: rgb(4 9 26 / 0.75);
+  }
+
+  .modal__content {
+    @apply p-8;
+  }
+
+  .modal__title {
+    @apply mb-3 text-lg font-medium;
+  }
+
+  .modal__actions {
+    @apply mt-8 flex justify-end gap-3;
+  }
+}
+
+/* ==========================================================================
    ALERTS
    ========================================================================== */
 @layer components {
