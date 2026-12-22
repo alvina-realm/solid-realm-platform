@@ -158,6 +158,39 @@
 }
 
 /* ==========================================================================
+   TOASTS
+   ========================================================================== */
+@layer components {
+  .toast-viewport {
+    @apply fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3;
+  }
+
+  .toast {
+    @apply flex items-center gap-4 border px-4 py-3 text-sm;
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+    color: var(--color-text);
+  }
+
+  .toast--success {
+    border-color: var(--color-text-muted);
+  }
+
+  .toast--error {
+    border-color: #a33;
+  }
+
+  .toast__dismiss {
+    @apply text-base leading-none transition-colors;
+    color: var(--color-text-muted);
+  }
+
+  .toast__dismiss:hover {
+    color: var(--color-text);
+  }
+}
+
+/* ==========================================================================
    ALERTS
    ========================================================================== */
 @layer components {
