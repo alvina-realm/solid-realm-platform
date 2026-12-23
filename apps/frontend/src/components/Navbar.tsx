@@ -3,7 +3,11 @@
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 
-export default function Navbar() {
+interface NavbarProps {
+  isRegistrationOpen: boolean;
+}
+
+export default function Navbar({ isRegistrationOpen }: NavbarProps) {
   const { user, isLoading, logout } = useAuth();
 
   return (
@@ -32,9 +36,11 @@ export default function Navbar() {
               <Link href="/login" className="link-primary">
                 Login
               </Link>
-              <Link href="/register" className="link-primary">
-                Register
-              </Link>
+              {isRegistrationOpen && (
+                <Link href="/register" className="link-primary">
+                  Register
+                </Link>
+              )}
             </>
           )}
         </div>
