@@ -74,6 +74,29 @@
     @apply md:w-[min(60vw,calc(100vh-12rem))];
   }
 
+  .dashboard-row {
+    @apply flex flex-wrap items-center justify-between gap-4 border-b py-4;
+    border-color: var(--color-border);
+  }
+
+  .dashboard-row__actions {
+    @apply flex gap-3;
+  }
+
+  .asset-editor__actions {
+    @apply mb-10 mt-6 flex gap-3;
+  }
+
+  .asset-editor__bar {
+    @apply flex items-center justify-between;
+  }
+
+  .status-badge {
+    @apply label-base border px-2 py-1;
+    border-color: var(--color-text);
+    color: var(--color-text);
+  }
+
   .asset-cover {
     @apply relative aspect-square w-full overflow-hidden surface-placeholder;
   }
