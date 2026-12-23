@@ -10,16 +10,21 @@ export default function AudioPlayer({
   cover,
 }: Pick<MediaPlayerProps, 'src' | 'title' | 'cover'>) {
   const { mediaProps, ...controls } = useMediaPlayer<HTMLAudioElement>();
-  const ring = useControlsVisibility(controls.isPlaying);
+  const { isVisible, activityProps } = useControlsVisibility(
+    controls.isPlaying,
+  );
+  const progress = controls.duration
+    ? controls.currentTime / controls.duration
+    : 0;
 
   return (
-    <div>
+    <div
+      className="audio-player"
+      data-controls={isVisible ? 'visible' : 'hidden'}
+      {...activityProps}
+    >
       {cover && (
-        <div
-          className="audio-cover"
-          data-ring={ring.isVisible ? 'visible' : 'hidden'}
-          {...ring.activityProps}
-        >
+        <div className="audio-cover">
           {cover}
           {/* Pointer shortcut only: the controls below carry the same action
               for keyboard and screen reader users. */}
@@ -35,7 +40,15 @@ export default function AudioPlayer({
         </div>
       )}
       <audio {...mediaProps} src={src} preload="metadata" />
-      <PlayerControls title={title} {...controls} />
+      <div className="audio-controls">
+        <span className="audio-progress" aria-hidden="true">
+          <span
+            className="audio-progress__fill"
+            style={{ transform: `scaleX(${progress})` }}
+          />
+        </span>
+        <PlayerControls title={title} {...controls} />
+      </div>
     </div>
   );
 }

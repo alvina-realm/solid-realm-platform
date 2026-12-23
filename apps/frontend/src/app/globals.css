@@ -274,6 +274,42 @@
     @apply absolute inset-0 cursor-pointer;
   }
 
+  .audio-controls {
+    @apply relative;
+  }
+
+  .audio-progress {
+    @apply absolute inset-x-0 top-2 h-0.5 overflow-hidden transition-opacity duration-300;
+    background-color: var(--color-border);
+  }
+
+  .audio-progress__fill {
+    @apply block h-full w-full origin-left;
+    background-color: var(--color-text);
+  }
+
+  @media (hover: hover) {
+    .audio-controls .player-controls {
+      @apply opacity-0 transition-opacity duration-300;
+    }
+
+    .audio-player[data-controls='visible'] .player-controls,
+    .audio-controls:focus-within .player-controls {
+      @apply opacity-100;
+    }
+
+    .audio-player[data-controls='visible'] .audio-progress,
+    .audio-controls:focus-within .audio-progress {
+      @apply opacity-0;
+    }
+  }
+
+  @media (hover: none) {
+    .audio-progress {
+      @apply hidden;
+    }
+  }
+
   .player-frame .play-overlay {
     @apply pointer-events-none;
   }
@@ -295,7 +331,7 @@
 
     .video-lightbox__preview:hover .play-overlay,
     .video-lightbox__preview:focus-visible .play-overlay,
-    .audio-cover[data-ring='visible'] .play-overlay,
+    .audio-player[data-controls='visible'] .play-overlay,
     .player-frame[data-ring='visible'] .play-overlay {
       @apply -translate-y-1/2 opacity-100;
     }
