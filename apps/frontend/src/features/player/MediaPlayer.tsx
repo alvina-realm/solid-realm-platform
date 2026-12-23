@@ -12,12 +12,18 @@ export interface MediaPlayerProps {
   poster?: string;
   autoPlay?: boolean;
   cover?: ReactNode;
+  artist?: string | null;
 }
 
 export default function MediaPlayer({ type, ...props }: MediaPlayerProps) {
   return type === 'VIDEO' ? (
     <VideoPlayer {...props} />
   ) : (
-    <AudioPlayer src={props.src} title={props.title} cover={props.cover} />
+    <AudioPlayer
+      src={props.src}
+      title={props.title}
+      cover={props.cover}
+      artist={props.artist}
+    />
   );
 }

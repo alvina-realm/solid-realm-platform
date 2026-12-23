@@ -275,7 +275,39 @@
   }
 
   .audio-controls {
-    @apply relative;
+    @apply relative hidden md:block;
+  }
+
+  .audio-cover .play-overlay {
+    @apply max-md:hidden;
+  }
+
+  .mobile-audio-controls {
+    @apply mt-4 flex items-center gap-4 md:hidden;
+  }
+
+  .mobile-audio-controls__play {
+    @apply flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-[1.5px];
+    border-color: var(--color-text);
+    color: var(--color-text);
+  }
+
+  .mobile-audio-controls__info {
+    @apply flex min-w-0 flex-1 flex-col gap-1;
+  }
+
+  .mobile-audio-controls__title {
+    @apply truncate text-sm;
+    color: var(--color-text);
+  }
+
+  .mobile-audio-controls__artist {
+    color: var(--color-text-muted);
+  }
+
+  .mobile-audio-controls__times {
+    @apply flex justify-between text-xs tabular-nums;
+    color: var(--color-text-muted);
   }
 
   .audio-progress {

@@ -1,3 +1,4 @@
+import MobileAudioControls from './MobileAudioControls';
 import PlayerControls from './PlayerControls';
 import { useMediaPlayer } from './useMediaPlayer';
 import { useControlsVisibility } from './useControlsVisibility';
@@ -8,7 +9,8 @@ export default function AudioPlayer({
   src,
   title,
   cover,
-}: Pick<MediaPlayerProps, 'src' | 'title' | 'cover'>) {
+  artist,
+}: Pick<MediaPlayerProps, 'src' | 'title' | 'cover' | 'artist'>) {
   const { mediaProps, ...controls } = useMediaPlayer<HTMLAudioElement>();
   const { isVisible, activityProps } = useControlsVisibility(
     controls.isPlaying,
@@ -49,6 +51,7 @@ export default function AudioPlayer({
         </span>
         <PlayerControls title={title} {...controls} />
       </div>
+      <MobileAudioControls title={title} artist={artist} {...controls} />
     </div>
   );
 }

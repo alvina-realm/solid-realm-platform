@@ -7,6 +7,7 @@ import {
   PlayIcon,
   VolumeIcon,
 } from './PlayerIcons';
+import SeekBar from './SeekBar';
 import type { MediaPlayerControls } from './useMediaPlayer';
 
 interface FullscreenControl {
@@ -41,18 +42,7 @@ export default function PlayerControls({
         {isPlaying ? <PauseIcon /> : <PlayIcon />}
       </button>
       <span className="player-time">{formatTime(currentTime)}</span>
-      <input
-        type="range"
-        className="player-range"
-        min={0}
-        max={duration || 0}
-        step={0.1}
-        value={Math.min(currentTime, duration || 0)}
-        onChange={(event) => seek(Number(event.target.value))}
-        disabled={!duration}
-        aria-label="Seek"
-        aria-valuetext={`${formatTime(currentTime)} of ${formatTime(duration)}`}
-      />
+      <SeekBar currentTime={currentTime} duration={duration} seek={seek} />
       <span className="player-time">{formatTime(duration)}</span>
       <button
         type="button"

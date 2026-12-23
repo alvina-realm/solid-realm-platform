@@ -62,6 +62,7 @@ function AudioMedia({ asset }: AssetDetailProps) {
       type="AUDIO"
       src={asset.fileUrl}
       title={asset.title}
+      artist={asset.artist}
       cover={cover}
     />
   );
