@@ -251,11 +251,6 @@
     @apply opacity-100;
   }
 
-  @media (hover: none) {
-    .player-frame__controls {
-      @apply opacity-100;
-    }
-  }
 
   .player-button {
     @apply flex h-8 w-8 shrink-0 items-center justify-center transition-colors;
@@ -293,6 +288,12 @@
     .volume-control:hover .volume-control__slider,
     .volume-control:focus-within .volume-control__slider {
       @apply ml-1 w-16 opacity-100;
+    }
+  }
+
+  @media (hover: none) {
+    .volume-control {
+      @apply hidden;
     }
   }
 

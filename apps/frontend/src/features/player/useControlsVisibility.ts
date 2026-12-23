@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+} from 'react';
 
 const IDLE_DELAY_MS = 2000;
 
@@ -42,8 +48,14 @@ export const useControlsVisibility = (
 
   useEffect(() => clearIdleTimeout, []);
 
+  // A finger lifting off also fires pointerleave: only a mouse leaving hides.
+  const hideOnMouseLeave = (event: PointerEvent) => {
+    if (event.pointerType === 'mouse') hide();
+  };
+
   return {
     isVisible,
-    activityProps: { onPointerMove: show, onPointerLeave: hide },
+    show,
+    activityProps: { onPointerMove: show, onPointerLeave: hideOnMouseLeave },
   };
 };

@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import PlayerControls from './PlayerControls';
 import { useFullscreen } from './useFullscreen';
 import { useMediaPlayer } from './useMediaPlayer';
@@ -16,9 +17,19 @@ export default function VideoPlayer({
   const { elementRef, isSupported, isFullscreen, toggleFullscreen } =
     useFullscreen<HTMLDivElement>();
   const pictureInPicture = usePictureInPicture(mediaProps.ref);
-  const { isVisible, activityProps } = useControlsVisibility(
+  const { isVisible, show, activityProps } = useControlsVisibility(
     controls.isPlaying,
   );
+  const lastPointerTypeRef = useRef<string>();
+
+  // On touch screens a tap reveals the controls; pausing uses the button.
+  const handleVideoClick = () => {
+    if (lastPointerTypeRef.current === 'touch') {
+      show();
+    } else {
+      controls.togglePlay();
+    }
+  };
 
   return (
     <div
@@ -35,7 +46,10 @@ export default function VideoPlayer({
           autoPlay={autoPlay}
           playsInline
           preload="metadata"
-          onClick={controls.togglePlay}
+          onPointerDown={(event) => {
+            lastPointerTypeRef.current = event.pointerType;
+          }}
+          onClick={handleVideoClick}
           className="player-video"
         />
         <PlayOverlay isPlaying={controls.isPlaying} />
