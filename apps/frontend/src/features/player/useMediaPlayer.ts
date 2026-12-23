@@ -6,6 +6,7 @@ export const useMediaPlayer = <T extends HTMLMediaElement>() => {
   const [isMuted, setIsMuted] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [volume, setVolumeState] = useState(1);
 
   // A server-rendered element can load its metadata before React attaches
   // the event handlers, so read the current values once on mount.
@@ -16,6 +17,7 @@ export const useMediaPlayer = <T extends HTMLMediaElement>() => {
       setDuration(media.duration);
     }
     setIsMuted(media.muted);
+    setVolumeState(media.volume);
     setIsPlaying(!media.paused);
   }, []);
 
@@ -42,6 +44,20 @@ export const useMediaPlayer = <T extends HTMLMediaElement>() => {
     media.muted = !media.muted;
   }, []);
 
+  const setVolume = useCallback((value: number) => {
+    const media = mediaRef.current;
+    if (!media) return;
+    media.volume = value;
+    media.muted = value === 0;
+  }, []);
+
+  const syncVolume = () => {
+    const media = mediaRef.current;
+    if (!media) return;
+    setIsMuted(media.muted);
+    setVolumeState(media.volume);
+  };
+
   const mediaProps = {
     ref: mediaRef,
     onPlay: () => setIsPlaying(true),
@@ -50,7 +66,7 @@ export const useMediaPlayer = <T extends HTMLMediaElement>() => {
     onTimeUpdate: () => setCurrentTime(mediaRef.current?.currentTime ?? 0),
     onLoadedMetadata: () => setDuration(mediaRef.current?.duration ?? 0),
     onDurationChange: () => setDuration(mediaRef.current?.duration ?? 0),
-    onVolumeChange: () => setIsMuted(mediaRef.current?.muted ?? false),
+    onVolumeChange: syncVolume,
   };
 
   return {
@@ -59,9 +75,11 @@ export const useMediaPlayer = <T extends HTMLMediaElement>() => {
     isMuted,
     currentTime,
     duration,
+    volume,
     togglePlay,
     seek,
     toggleMute,
+    setVolume,
   };
 };
 

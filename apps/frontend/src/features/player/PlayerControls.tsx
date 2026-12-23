@@ -2,12 +2,12 @@ import { formatTime } from './formatTime';
 import {
   EnterFullscreenIcon,
   ExitFullscreenIcon,
-  MutedIcon,
   PauseIcon,
+  PictureInPictureIcon,
   PlayIcon,
-  VolumeIcon,
 } from './PlayerIcons';
 import SeekBar from './SeekBar';
+import VolumeControl from './VolumeControl';
 import type { MediaPlayerControls } from './useMediaPlayer';
 
 interface FullscreenControl {
@@ -15,21 +15,30 @@ interface FullscreenControl {
   toggleFullscreen: () => void;
 }
 
+interface PictureInPictureControl {
+  isPictureInPicture: boolean;
+  togglePictureInPicture: () => void;
+}
+
 interface PlayerControlsProps extends MediaPlayerControls {
   title: string;
   fullscreen?: FullscreenControl;
+  pictureInPicture?: PictureInPictureControl;
 }
 
 export default function PlayerControls({
   title,
   fullscreen,
+  pictureInPicture,
   isPlaying,
   isMuted,
   currentTime,
   duration,
+  volume,
   togglePlay,
   seek,
   toggleMute,
+  setVolume,
 }: PlayerControlsProps) {
   return (
     <div className="player-controls">
@@ -44,15 +53,23 @@ export default function PlayerControls({
       <span className="player-time">{formatTime(currentTime)}</span>
       <SeekBar currentTime={currentTime} duration={duration} seek={seek} />
       <span className="player-time">{formatTime(duration)}</span>
-      <button
-        type="button"
-        className="player-button"
-        onClick={toggleMute}
-        aria-label="Mute"
-        aria-pressed={isMuted}
-      >
-        {isMuted ? <MutedIcon /> : <VolumeIcon />}
-      </button>
+      <VolumeControl
+        isMuted={isMuted}
+        volume={volume}
+        toggleMute={toggleMute}
+        setVolume={setVolume}
+      />
+      {pictureInPicture && (
+        <button
+          type="button"
+          className="player-button"
+          onClick={pictureInPicture.togglePictureInPicture}
+          aria-label="Picture in picture"
+          aria-pressed={pictureInPicture.isPictureInPicture}
+        >
+          <PictureInPictureIcon />
+        </button>
+      )}
       {fullscreen && (
         <button
           type="button"

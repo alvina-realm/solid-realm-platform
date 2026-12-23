@@ -97,3 +97,19 @@ export function CloseIcon() {
     </Icon>
   );
 }
+
+export function PictureInPictureIcon() {
+  return (
+    <Icon>
+      <path
+        d="M20 11V6a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <rect x="13" y="13" width="8" height="6" rx="1" fill="currentColor" />
+    </Icon>
+  );
+}

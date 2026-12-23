@@ -249,6 +249,22 @@
     @apply flex-1 cursor-pointer disabled:cursor-default;
     accent-color: var(--color-accent);
   }
+
+  .volume-control {
+    @apply flex items-center;
+  }
+
+  .volume-control__slider {
+    @apply w-0 flex-none opacity-0 transition-all duration-300;
+  }
+
+  @media (hover: hover) {
+    .volume-control:hover .volume-control__slider,
+    .volume-control:focus-within .volume-control__slider {
+      @apply ml-1 w-16 opacity-100;
+    }
+  }
+
 }
 
 /* ==========================================================================

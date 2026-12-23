@@ -1,6 +1,7 @@
 import PlayerControls from './PlayerControls';
 import { useFullscreen } from './useFullscreen';
 import { useMediaPlayer } from './useMediaPlayer';
+import { usePictureInPicture } from './usePictureInPicture';
 import { useControlsVisibility } from './useControlsVisibility';
 import type { MediaPlayerProps } from './MediaPlayer';
 import PlayOverlay from './PlayOverlay';
@@ -14,6 +15,7 @@ export default function VideoPlayer({
   const { mediaProps, ...controls } = useMediaPlayer<HTMLVideoElement>();
   const { elementRef, isSupported, isFullscreen, toggleFullscreen } =
     useFullscreen<HTMLDivElement>();
+  const pictureInPicture = usePictureInPicture(mediaProps.ref);
   const bar = useControlsVisibility(controls.isPlaying);
   const ring = useControlsVisibility(controls.isPlaying);
 
@@ -41,6 +43,9 @@ export default function VideoPlayer({
           title={title}
           fullscreen={
             isSupported ? { isFullscreen, toggleFullscreen } : undefined
+          }
+          pictureInPicture={
+            pictureInPicture.isSupported ? pictureInPicture : undefined
           }
           {...controls}
         />
