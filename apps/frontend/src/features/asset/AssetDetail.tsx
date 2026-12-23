@@ -1,4 +1,6 @@
 import Image from 'next/image';
+import { Suspense } from 'react';
+import AssetGridSkeleton from '@/components/AssetGridSkeleton';
 import BackButton from '@/components/BackButton';
 import { CATALOG_PATH } from '@/features/catalog/catalogSearch';
 import VideoLightbox from '@/features/player/VideoLightbox';
@@ -9,6 +11,7 @@ import {
 } from '@/lib/constants/assets.constants';
 import type { Asset } from '@/lib/types/assets.types';
 import { cx } from '@/lib/utils/cx';
+import MoreAssets from './MoreAssets';
 
 interface AssetDetailProps {
   asset: Asset;
@@ -93,6 +96,9 @@ export default function AssetDetail({ asset }: AssetDetailProps) {
     <main className="page-container">
       <AssetSummary asset={asset} />
       <AssetDescription description={asset.description} />
+      <Suspense fallback={<AssetGridSkeleton count={3} />}>
+        <MoreAssets currentAssetId={asset.id} />
+      </Suspense>
     </main>
   );
 }
