@@ -6,7 +6,8 @@ import { DEFAULT_THUMBNAILS } from '@/lib/constants/assets.constants';
 import { useDisclosure } from '@/lib/hooks/useDisclosure';
 import { useNativeDialog } from '@/lib/hooks/useNativeDialog';
 import MediaPlayer from './MediaPlayer';
-import { CloseIcon, PlayIcon } from './PlayerIcons';
+import { CloseIcon } from './PlayerIcons';
+import PlayOverlay from './PlayOverlay';
 
 interface VideoLightboxProps {
   src: string;
@@ -42,9 +43,7 @@ export default function VideoLightbox({
           sizes="(min-width: 768px) 75vw, 100vw"
           className="object-cover"
         />
-        <span className="play-overlay" aria-hidden="true">
-          <PlayIcon />
-        </span>
+        <PlayOverlay isPlaying={false} />
       </button>
       <dialog
         ref={dialogRef}

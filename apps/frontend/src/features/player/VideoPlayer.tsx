@@ -3,6 +3,7 @@ import { useFullscreen } from './useFullscreen';
 import { useMediaPlayer } from './useMediaPlayer';
 import { useControlsVisibility } from './useControlsVisibility';
 import type { MediaPlayerProps } from './MediaPlayer';
+import PlayOverlay from './PlayOverlay';
 
 export default function VideoPlayer({
   src,
@@ -14,12 +15,15 @@ export default function VideoPlayer({
   const { elementRef, isSupported, isFullscreen, toggleFullscreen } =
     useFullscreen<HTMLDivElement>();
   const bar = useControlsVisibility(controls.isPlaying);
+  const ring = useControlsVisibility(controls.isPlaying);
 
   return (
     <div
       ref={elementRef}
       className="player-frame"
       data-bar={bar.isVisible ? 'visible' : 'hidden'}
+      data-ring={ring.isVisible ? 'visible' : 'hidden'}
+      {...ring.activityProps}
     >
       <video
         {...mediaProps}
@@ -31,6 +35,7 @@ export default function VideoPlayer({
         onClick={controls.togglePlay}
         className="player-video"
       />
+      <PlayOverlay isPlaying={controls.isPlaying} />
       <div className="player-controls--overlay" {...bar.activityProps}>
         <PlayerControls
           title={title}

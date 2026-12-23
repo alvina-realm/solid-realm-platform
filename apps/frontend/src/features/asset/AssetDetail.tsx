@@ -36,24 +36,34 @@ function AssetDescription({ description }: { description: string | null }) {
 }
 
 function AudioMedia({ asset }: AssetDetailProps) {
-  return (
-    <>
-      <div className="asset-cover">
-        <Image
-          src={asset.thumbnailUrl ?? DEFAULT_THUMBNAILS.square.AUDIO}
-          alt={`Cover of ${asset.title}`}
-          fill
-          priority
-          sizes="(min-width: 768px) 60vw, 100vw"
-          className="object-cover"
-        />
-      </div>
-      {asset.fileUrl ? (
-        <MediaPlayer type="AUDIO" src={asset.fileUrl} title={asset.title} />
-      ) : (
+  const cover = (
+    <div className="asset-cover">
+      <Image
+        src={asset.thumbnailUrl ?? DEFAULT_THUMBNAILS.square.AUDIO}
+        alt={`Cover of ${asset.title}`}
+        fill
+        priority
+        sizes="(min-width: 768px) 60vw, 100vw"
+        className="object-cover"
+      />
+    </div>
+  );
+
+  if (!asset.fileUrl) {
+    return (
+      <>
+        {cover}
         <p className="text-subtitle py-4">No file yet.</p>
-      )}
-    </>
+      </>
+    );
+  }
+  return (
+    <MediaPlayer
+      type="AUDIO"
+      src={asset.fileUrl}
+      title={asset.title}
+      cover={cover}
+    />
   );
 }
 
