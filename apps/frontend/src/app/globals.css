@@ -234,17 +234,25 @@
     @apply max-h-screen max-w-full;
   }
 
-  .player-controls--overlay {
-    @apply absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-4 pt-10 opacity-0 transition-opacity duration-300;
+  .player-frame__media {
+    @apply relative;
   }
 
-  .player-frame[data-bar='visible'] .player-controls--overlay,
-  .player-controls--overlay:focus-within {
+  .player-frame__controls {
+    @apply opacity-0 transition-opacity duration-300;
+  }
+
+  .player-frame:fullscreen .player-frame__controls {
+    @apply absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-4 pt-10;
+  }
+
+  .player-frame[data-controls='visible'] .player-frame__controls,
+  .player-frame__controls:focus-within {
     @apply opacity-100;
   }
 
   @media (hover: none) {
-    .player-controls--overlay {
+    .player-frame__controls {
       @apply opacity-100;
     }
   }
@@ -403,7 +411,7 @@
     .video-lightbox__preview:hover .play-overlay,
     .video-lightbox__preview:focus-visible .play-overlay,
     .audio-player[data-controls='visible'] .play-overlay,
-    .player-frame[data-ring='visible'] .play-overlay {
+    .player-frame[data-controls='visible'] .play-overlay {
       @apply -translate-y-1/2 opacity-100;
     }
   }
@@ -423,7 +431,7 @@
   }
 
   .video-lightbox .player-video {
-    @apply max-h-[calc(100vh-6rem)] max-w-[85vw] bg-black;
+    @apply max-h-[calc(100vh-10rem)] max-w-[85vw] bg-black;
   }
 
   .video-lightbox__close {

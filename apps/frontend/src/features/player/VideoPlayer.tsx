@@ -16,29 +16,31 @@ export default function VideoPlayer({
   const { elementRef, isSupported, isFullscreen, toggleFullscreen } =
     useFullscreen<HTMLDivElement>();
   const pictureInPicture = usePictureInPicture(mediaProps.ref);
-  const bar = useControlsVisibility(controls.isPlaying);
-  const ring = useControlsVisibility(controls.isPlaying);
+  const { isVisible, activityProps } = useControlsVisibility(
+    controls.isPlaying,
+  );
 
   return (
     <div
       ref={elementRef}
       className="player-frame"
-      data-bar={bar.isVisible ? 'visible' : 'hidden'}
-      data-ring={ring.isVisible ? 'visible' : 'hidden'}
-      {...ring.activityProps}
+      data-controls={isVisible ? 'visible' : 'hidden'}
+      {...activityProps}
     >
-      <video
-        {...mediaProps}
-        src={src}
-        poster={poster}
-        autoPlay={autoPlay}
-        playsInline
-        preload="metadata"
-        onClick={controls.togglePlay}
-        className="player-video"
-      />
-      <PlayOverlay isPlaying={controls.isPlaying} />
-      <div className="player-controls--overlay" {...bar.activityProps}>
+      <div className="player-frame__media">
+        <video
+          {...mediaProps}
+          src={src}
+          poster={poster}
+          autoPlay={autoPlay}
+          playsInline
+          preload="metadata"
+          onClick={controls.togglePlay}
+          className="player-video"
+        />
+        <PlayOverlay isPlaying={controls.isPlaying} />
+      </div>
+      <div className="player-frame__controls">
         <PlayerControls
           title={title}
           fullscreen={
