@@ -158,6 +158,70 @@
 }
 
 /* ==========================================================================
+   PLAYER
+   ========================================================================== */
+@layer components {
+  .player-video {
+    @apply mx-auto block h-auto max-h-[calc(100vh-10rem)] w-auto max-w-full cursor-pointer;
+  }
+
+  .player-controls {
+    @apply flex items-center gap-3 py-3;
+  }
+
+  .player-frame {
+    @apply relative mx-auto w-fit max-w-full;
+  }
+
+  .player-frame:fullscreen {
+    @apply flex w-screen items-center justify-center bg-black;
+  }
+
+  .player-frame:fullscreen .player-video {
+    @apply max-h-screen max-w-full;
+  }
+
+  .player-controls--overlay {
+    @apply absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-4 pt-10 opacity-0 transition-opacity duration-300;
+  }
+
+  .player-frame[data-bar='visible'] .player-controls--overlay,
+  .player-controls--overlay:focus-within {
+    @apply opacity-100;
+  }
+
+  @media (hover: none) {
+    .player-controls--overlay {
+      @apply opacity-100;
+    }
+  }
+
+  .player-button {
+    @apply flex h-8 w-8 shrink-0 items-center justify-center transition-colors;
+    color: var(--color-text-muted);
+  }
+
+  .player-button:hover,
+  .player-button:focus-visible {
+    color: var(--color-text);
+  }
+
+  .player-icon {
+    @apply h-5 w-5;
+  }
+
+  .player-time {
+    @apply w-12 text-xs tabular-nums;
+    color: var(--color-text-muted);
+  }
+
+  .player-range {
+    @apply flex-1 cursor-pointer disabled:cursor-default;
+    accent-color: var(--color-accent);
+  }
+}
+
+/* ==========================================================================
    TOASTS
    ========================================================================== */
 @layer components {
