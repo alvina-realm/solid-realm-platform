@@ -57,6 +57,54 @@
   .skeleton {
     @apply surface-placeholder animate-pulse;
   }
+
+  .asset-detail {
+    @apply grid min-h-[calc(100svh-6.5rem)] content-start gap-10 md:grid-cols-[minmax(0,1fr)_auto];
+  }
+
+  .asset-detail__info {
+    @apply flex flex-col gap-10;
+  }
+
+  .asset-detail__media {
+    @apply w-full md:w-[min(60vw,calc((100vh-12rem)*16/9))] xl:w-[min(75vw,calc((100vh-12rem)*16/9))];
+  }
+
+  .asset-detail__media--square {
+    @apply md:w-[min(60vw,calc(100vh-12rem))];
+  }
+
+  .dashboard-row {
+    @apply flex flex-wrap items-center justify-between gap-4 border-b py-4;
+    border-color: var(--color-border);
+  }
+
+  .dashboard-row__actions {
+    @apply flex gap-3;
+  }
+
+  .asset-editor__actions {
+    @apply mb-10 mt-6 flex gap-3;
+  }
+
+  .asset-editor__bar {
+    @apply flex items-center justify-between;
+  }
+
+  .status-badge {
+    @apply label-base border px-2 py-1;
+    border-color: var(--color-text);
+    color: var(--color-text);
+  }
+
+  .asset-cover {
+    @apply relative aspect-square w-full overflow-hidden surface-placeholder;
+  }
+
+  .asset-description {
+    @apply mt-16 max-w-2xl whitespace-pre-line leading-relaxed;
+    color: var(--color-text);
+  }
 }
 
 /* ==========================================================================
@@ -70,6 +118,11 @@
 
   .heading-card {
     @apply mt-3 text-lg font-medium;
+    color: var(--color-text);
+  }
+
+  .heading-xl {
+    @apply break-words text-5xl font-semibold leading-none tracking-tight md:text-[clamp(2rem,2.9vw,4.5rem)];
     color: var(--color-text);
   }
 
@@ -154,6 +207,261 @@
 
   .btn--secondary:hover:not(:disabled) {
     border-color: var(--color-text);
+  }
+}
+
+/* ==========================================================================
+   PLAYER
+   ========================================================================== */
+@layer components {
+  .player-video {
+    @apply mx-auto block h-auto max-h-[calc(100vh-10rem)] w-auto max-w-full cursor-pointer;
+  }
+
+  .player-controls {
+    @apply flex items-center gap-3 py-3;
+  }
+
+  .player-frame {
+    @apply relative mx-auto w-fit max-w-full;
+  }
+
+  .player-frame:fullscreen {
+    @apply flex w-screen items-center justify-center bg-black;
+  }
+
+  .player-frame:fullscreen .player-video {
+    @apply max-h-screen max-w-full;
+  }
+
+  .player-frame__media {
+    @apply relative;
+  }
+
+  .player-frame__controls {
+    @apply opacity-0 transition-opacity duration-300;
+  }
+
+  .player-frame:fullscreen .player-frame__controls {
+    @apply absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-4 pt-10;
+  }
+
+  .player-frame[data-controls='visible'] .player-frame__controls,
+  .player-frame__controls:focus-within {
+    @apply opacity-100;
+  }
+
+
+  .player-button {
+    @apply flex h-8 w-8 shrink-0 items-center justify-center transition-colors;
+    color: var(--color-text-muted);
+  }
+
+  .player-button:hover,
+  .player-button:focus-visible {
+    color: var(--color-text);
+  }
+
+  .player-icon {
+    @apply h-5 w-5;
+  }
+
+  .player-time {
+    @apply w-12 text-xs tabular-nums;
+    color: var(--color-text-muted);
+  }
+
+  .player-range {
+    @apply flex-1 cursor-pointer disabled:cursor-default;
+    accent-color: var(--color-accent);
+  }
+
+  .volume-control {
+    @apply flex items-center;
+  }
+
+  .volume-control__slider {
+    @apply w-0 flex-none opacity-0 transition-all duration-300;
+  }
+
+  @media (hover: hover) {
+    .volume-control:hover .volume-control__slider,
+    .volume-control:focus-within .volume-control__slider {
+      @apply ml-1 w-16 opacity-100;
+    }
+  }
+
+  @media (hover: none) {
+    .volume-control {
+      @apply hidden;
+    }
+  }
+
+}
+
+/* ==========================================================================
+   VIDEO LIGHTBOX
+   ========================================================================== */
+@layer components {
+  .video-lightbox__preview {
+    @apply relative block aspect-video w-full overflow-hidden bg-black;
+  }
+
+  .play-overlay {
+    @apply absolute bottom-4 left-4 flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] transition duration-300;
+    border-color: var(--color-text);
+    color: var(--color-text);
+    background-color: rgb(0 0 0 / 0.15);
+  }
+
+  .audio-cover {
+    @apply relative;
+  }
+
+  .audio-cover__toggle {
+    @apply absolute inset-0 cursor-pointer;
+  }
+
+  .audio-controls {
+    @apply relative hidden md:block;
+  }
+
+  .audio-cover .play-overlay {
+    @apply max-md:hidden;
+  }
+
+  .mobile-audio-controls {
+    @apply mt-4 flex items-center gap-4 md:hidden;
+  }
+
+  .mobile-audio-controls__play {
+    @apply flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-[1.5px];
+    border-color: var(--color-text);
+    color: var(--color-text);
+  }
+
+  .mobile-audio-controls__info {
+    @apply flex min-w-0 flex-1 flex-col gap-1;
+  }
+
+  .mobile-audio-controls__title {
+    @apply truncate text-sm;
+    color: var(--color-text);
+  }
+
+  .mobile-audio-controls__artist {
+    color: var(--color-text-muted);
+  }
+
+  .mobile-audio-controls__times {
+    @apply flex justify-between text-xs tabular-nums;
+    color: var(--color-text-muted);
+  }
+
+  .audio-progress {
+    @apply absolute inset-x-0 top-2 h-0.5 overflow-hidden transition-opacity duration-300;
+    background-color: var(--color-border);
+  }
+
+  .audio-progress__fill {
+    @apply block h-full w-full origin-left;
+    background-color: var(--color-text);
+  }
+
+  @media (hover: hover) {
+    .audio-controls .player-controls {
+      @apply opacity-0 transition-opacity duration-300;
+    }
+
+    .audio-player[data-controls='visible'] .player-controls,
+    .audio-controls:focus-within .player-controls {
+      @apply opacity-100;
+    }
+
+    .audio-player[data-controls='visible'] .audio-progress,
+    .audio-controls:focus-within .audio-progress {
+      @apply opacity-0;
+    }
+  }
+
+  @media (hover: none) {
+    .audio-progress {
+      @apply hidden;
+    }
+  }
+
+  .player-frame .play-overlay {
+    @apply pointer-events-none;
+  }
+
+  @media (hover: none) {
+    .player-frame .play-overlay {
+      @apply hidden;
+    }
+  }
+
+  @media (hover: hover) and (min-width: 768px) {
+    .play-overlay {
+      @apply bottom-auto left-1/2 top-1/2 h-[10.5rem] w-[10.5rem] -translate-x-1/2 -translate-y-1/3 opacity-0;
+    }
+
+    .play-overlay .player-icon {
+      @apply h-12 w-12;
+    }
+
+    .video-lightbox__preview:hover .play-overlay,
+    .video-lightbox__preview:focus-visible .play-overlay,
+    .audio-player[data-controls='visible'] .play-overlay,
+    .player-frame[data-controls='visible'] .play-overlay {
+      @apply -translate-y-1/2 opacity-100;
+    }
+  }
+
+  .video-lightbox {
+    @apply relative m-auto max-h-none max-w-none overflow-visible bg-transparent p-0;
+    color: var(--color-text);
+  }
+
+  .video-lightbox[open],
+  .video-lightbox[open]::backdrop {
+    animation: lightbox-fade-in 400ms ease-out;
+  }
+
+  .video-lightbox::backdrop {
+    background-color: rgb(0 0 0 / 0.92);
+  }
+
+  .video-lightbox .player-video {
+    @apply max-h-[calc(100vh-10rem)] max-w-[85vw] bg-black;
+  }
+
+  .video-lightbox__close {
+    @apply absolute -top-10 right-0 z-10 flex h-8 w-8 items-center justify-center transition-colors;
+    color: var(--color-text);
+  }
+
+  .video-lightbox__close:hover {
+    color: var(--color-text-muted);
+  }
+}
+
+@keyframes lightbox-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video-lightbox[open],
+  .video-lightbox[open]::backdrop {
+    animation: none;
+  }
+
+  .play-overlay {
+    @apply transition-opacity;
   }
 }
 

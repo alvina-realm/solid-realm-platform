@@ -1,0 +1,101 @@
+import Image from 'next/image';
+import type { ReactNode } from 'react';
+import VideoLightbox from '@/features/player/VideoLightbox';
+import MediaPlayer from '@/features/player/MediaPlayer';
+import {
+  ASSET_TYPE_LABELS,
+  DEFAULT_THUMBNAILS,
+} from '@/lib/constants/assets.constants';
+import type { Asset } from '@/lib/types/assets.types';
+import { cx } from '@/lib/utils/cx';
+
+interface AssetDetailProps {
+  asset: Asset;
+}
+
+function VideoMedia({ asset }: AssetDetailProps) {
+  if (!asset.fileUrl) {
+    return <p className="text-subtitle">No file yet.</p>;
+  }
+  return (
+    <VideoLightbox
+      src={asset.fileUrl}
+      title={asset.title}
+      poster={asset.thumbnailUrl ?? undefined}
+    />
+  );
+}
+
+export function AssetDescription({ description }: { description: string | null }) {
+  if (!description) return null;
+  return <p className="asset-description">{description}</p>;
+}
+
+function AudioMedia({ asset }: AssetDetailProps) {
+  const cover = (
+    <div className="asset-cover">
+      <Image
+        src={asset.thumbnailUrl ?? DEFAULT_THUMBNAILS.square.AUDIO}
+        alt={`Cover of ${asset.title}`}
+        fill
+        priority
+        sizes="(min-width: 768px) 60vw, 100vw"
+        className="object-cover"
+      />
+    </div>
+  );
+
+  if (!asset.fileUrl) {
+    return (
+      <>
+        {cover}
+        <p className="text-subtitle py-4">No file yet.</p>
+      </>
+    );
+  }
+  return (
+    <MediaPlayer
+      type="AUDIO"
+      src={asset.fileUrl}
+      title={asset.title}
+      artist={asset.artist}
+      cover={cover}
+    />
+  );
+}
+
+interface AssetSummaryProps extends AssetDetailProps {
+  back?: ReactNode;
+}
+
+export function AssetSummary({ asset, back }: AssetSummaryProps) {
+  return (
+    <div className="asset-detail">
+      <div className="asset-detail__info">
+        {back && <div>{back}</div>}
+        <div>
+          <p className="label-base">{ASSET_TYPE_LABELS[asset.type]}</p>
+          <h1 className="heading-xl mt-4">{asset.title}</h1>
+          <div className="mt-6">
+            {asset.artist && <p>{asset.artist}</p>}
+            {asset.price !== null && (
+              <p className="text-subtitle">{asset.price} €</p>
+            )}
+          </div>
+        </div>
+      </div>
+      <div
+        className={cx(
+          'asset-detail__media',
+          asset.type === 'AUDIO' && 'asset-detail__media--square',
+        )}
+      >
+        {asset.type === 'VIDEO' ? (
+          <VideoMedia asset={asset} />
+        ) : (
+          <AudioMedia asset={asset} />
+        )}
+      </div>
+    </div>
+  );
+}

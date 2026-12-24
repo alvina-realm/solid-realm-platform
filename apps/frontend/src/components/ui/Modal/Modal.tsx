@@ -1,12 +1,7 @@
 'use client';
 
-import {
-  useEffect,
-  useId,
-  useRef,
-  type MouseEvent,
-  type ReactNode,
-} from 'react';
+import { useId, type MouseEvent, type ReactNode } from 'react';
+import { useNativeDialog } from '@/lib/hooks/useNativeDialog';
 
 interface ModalProps {
   isOpen: boolean;
@@ -16,15 +11,8 @@ interface ModalProps {
 }
 
 function ModalRoot({ isOpen, onClose, title, children }: ModalProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const dialogRef = useNativeDialog(isOpen);
   const titleId = useId();
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (isOpen && !dialog.open) dialog.showModal();
-    if (!isOpen && dialog.open) dialog.close();
-  }, [isOpen]);
 
   const closeOnBackdropClick = (event: MouseEvent<HTMLDialogElement>) => {
     if (event.target === event.currentTarget) onClose();

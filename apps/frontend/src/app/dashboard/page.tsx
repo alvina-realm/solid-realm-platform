@@ -6,7 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { assetsService } from '@/lib/services/assets.service';
 import { Asset } from '@/lib/types/assets.types';
 import AssetUploadForm from '@/components/AssetUploadForm';
-import DashboardAssetList from '@/components/DashboardAssetList';
+import DashboardAssetList from '@/features/dashboard/DashboardAssetList';
 import { ButtonLink } from '@/components/ui/Button';
 
 export default function DashboardPage() {
